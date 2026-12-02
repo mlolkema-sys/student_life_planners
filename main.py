@@ -3,8 +3,6 @@ from dataclasses import dataclass
 from bakery import assert_equal
 
 
-
-
 # ---------------------------------------------------------
 # WEBSITE APPEARANCE
 # ---------------------------------------------------------
@@ -321,7 +319,7 @@ test_rebuild_schedule()
 
 
 
-def priority_card(task: Task):
+def priority_card(task: Task) -> Div:
     """Creates a color-coded display for a task's priority.
 
 
@@ -418,6 +416,51 @@ def home(state: State) -> Page:
 
 
 
+def test_home():
+    """Tests that the home dashboard renders for empty and populated states.
+
+    Args:
+        None
+
+    Returns:
+        None
+    """
+    empty_state = initial_state()
+    assert_equal(type(home(empty_state)), Page)
+
+    populated_state = initial_state()
+    populated_state.tasks.append(
+        Task("Read chapter", "Academic", 30, "Tuesday",
+             "High", True, "Tuesday", "Due day")
+    )
+    assert_equal(type(home(populated_state)), Page)
+
+
+test_home()
+
+
+
+def test_index():
+    """Tests that the main route opens the home page.
+
+    Args:
+        None
+
+    Returns:
+        None
+    """
+    state = initial_state()
+    assert_equal(type(index(state)), Page)
+    assert_equal(type(index(initial_state())), Page)
+
+
+test_index()
+
+
+
+
+
+
 
 # ---------------------------------------------------------
 # TASK LIST, ADDING, EDITING, AND DELETING
@@ -448,6 +491,82 @@ def my_tasks(state: State) -> Page:
             Div([Text("You have not added any tasks yet. 🌱")],
                 classes="planner-card")
         )
+
+
+    for index, task in enumerate(state.tasks):
+        if task.completed:
+            status = "✅ Completed"
+        else:
+            status = "📌 Not completed"
+
+
+        priority_buttons = []
+        for level, icon in [("High", "🔴"), ("Medium", "🟡"), ("Low", "🟢")]:
+            if task.priority != level:
+                priority_buttons.append(
+                    Button(
+                        icon + " Set " + level,
+                        "set_priority",
+                        [
+                            Argument("task_index", index),
+                            Argument("new_priority", level)
+                        ]
+                    )
+                )
+
+
+        page_content.append(
+            Div([
+                Header(task.name, 2),
+                Text("Category: " + task.category),
+                Text("Duration: " + str(task.duration) + " minutes"),
+                Text("Deadline: " + task.deadline_day),
+                Text("Status: " + status),
+                priority_card(task),
+                Text("Quick Change Priority:"),
+                *priority_buttons,
+                Button("✏️ Edit Task", "edit_task_form",
+                       [Argument("task_index", index)]),
+                Button("✅ Mark Complete", "complete_task",
+                       [Argument("task_index", index)]),
+                Button("🗑️ Delete Task", "delete_task",
+                       [Argument("task_index", index)])
+            ], classes="planner-card")
+        )
+
+
+
+    page_content.append(Button("🏡 Home", "home"))
+    return Page(state, page_content)
+
+
+
+def test_my_tasks():
+    """Tests the task list page with empty and populated task lists.
+
+    Args:
+        None
+
+    Returns:
+        None
+    """
+    empty_state = initial_state()
+    assert_equal(type(my_tasks(empty_state)), Page)
+
+    populated_state = initial_state()
+    populated_state.tasks.append(
+        Task("Lab Report", "Academic", 60, "Thursday",
+             "High", False, "Thursday", "Due day")
+    )
+    assert_equal(type(my_tasks(populated_state)), Page)
+
+
+test_my_tasks()
+
+
+
+
+
 
 
 @route
@@ -502,52 +621,7 @@ def test_set_priority():
     assert_equal(state_one.tasks[0].priority, "High")
 
 
-    for index, task in enumerate(state.tasks):
-        if task.completed:
-            status = "✅ Completed"
-        else:
-            status = "📌 Not completed"
-
-
-        priority_buttons = []
-        for level, icon in [("High", "🔴"), ("Medium", "🟡"), ("Low", "🟢")]:
-            if task.priority != level:
-                priority_buttons.append(
-                    Button(
-                        icon + " Set " + level,
-                        "set_priority",
-                        [
-                            Argument("task_index", index),
-                            Argument("new_priority", level)
-                        ]
-                    )
-                )
-
-
-        page_content.append(
-            Div([
-                Header(task.name, 2),
-                Text("Category: " + task.category),
-                Text("Duration: " + str(task.duration) + " minutes"),
-                Text("Deadline: " + task.deadline_day),
-                Text("Status: " + status),
-                priority_card(task),
-                Text("Quick Change Priority:"),
-                *priority_buttons,
-                Button("✏️ Edit Task", "edit_task_form",
-                       [Argument("task_index", index)]),
-                Button("✅ Mark Complete", "complete_task",
-                       [Argument("task_index", index)]),
-                Button("🗑️ Delete Task", "delete_task",
-                       [Argument("task_index", index)])
-            ], classes="planner-card")
-        )
-
-
-
-    page_content.append(Button("🏡 Home", "home"))
-    return Page(state, page_content)
-
+test_set_priority()
 
 
 
@@ -589,6 +663,29 @@ def new_task(state: State) -> Page:
         Button("Save Task", "add_task"),
         Button("Cancel", "my_tasks")
     ])
+
+
+
+def test_new_task():
+    """Tests that the new-task form renders with the selected day.
+
+    Args:
+        None
+
+    Returns:
+        None
+    """
+    state = initial_state()
+    assert_equal(type(new_task(state)), Page)
+
+    state.selected_day = "Friday"
+    assert_equal(type(new_task(state)), Page)
+
+
+test_new_task()
+
+
+
 
 
 
@@ -721,6 +818,31 @@ def edit_task_form(state: State, task_index: int) -> Page:
 
 
 
+def test_edit_task_form():
+    """Tests the edit form for valid and invalid task positions.
+
+    Args:
+        None
+
+    Returns:
+        None
+    """
+    state = initial_state()
+    state.tasks.append(
+        Task("Essay", "Academic", 30, "Tuesday", "Medium",
+             False, "Tuesday", "Due day")
+    )
+    assert_equal(type(edit_task_form(state, 0)), Page)
+    assert_equal(type(edit_task_form(state, 5)), Page)
+
+
+test_edit_task_form()
+
+
+
+
+
+
 
 @route
 def save_task_edit(state: State, task_index: int, task_name: str,
@@ -816,63 +938,6 @@ def test_save_task_edit():
 
 
 test_save_task_edit()
-
-
-@route
-def set_priority(state: State, task_index: int, new_priority: str) -> Page:
-    """Updates the priority level of a single task.
-
-
-    Args:
-        state (State): The current application state.
-        task_index (int): The position of the task in the list.
-        new_priority (str): High, Medium, or Low.
-
-
-    Returns:
-        Page: The updated task list.
-    """
-    valid_priorities = ["High", "Medium", "Low"]
-    if 0 <= task_index < len(state.tasks) and new_priority in valid_priorities:
-        state.tasks[task_index].priority = new_priority
-    return my_tasks(state)
-
-
-
-
-def test_set_priority():
-    """Tests directly updating a task's priority level.
-
-
-    Args:
-        None
-
-
-    Returns:
-        None
-    """
-    state_one = initial_state()
-    state_one.tasks.append(
-        Task("Lab Report", "Academic", 60, "Thursday",
-             "Low", False, "Thursday", "Due day")
-    )
-    set_priority(state_one, 0, "High")
-    assert_equal(state_one.tasks[0].priority, "High")
-
-
-    # Invalid priority string should not overwrite existing priority
-    set_priority(state_one, 0, "Urgent")
-    assert_equal(state_one.tasks[0].priority, "High")
-
-
-    # Out-of-bounds index should do nothing
-    set_priority(state_one, 5, "Low")
-    assert_equal(state_one.tasks[0].priority, "High")
-
-
-
-
-test_set_priority()
 
 
 
@@ -1065,6 +1130,33 @@ def weekly_schedule(state: State) -> Page:
 
 
 
+def test_weekly_schedule():
+    """Tests the weekly schedule with and without a task on the selected day.
+
+    Args:
+        None
+
+    Returns:
+        None
+    """
+    empty_state = initial_state()
+    assert_equal(type(weekly_schedule(empty_state)), Page)
+
+    scheduled_state = initial_state()
+    scheduled_state.schedule.append(
+        Task("Physics Homework", "Academic", 45, "Monday", "High",
+             False, "Monday", "Due day")
+    )
+    assert_equal(type(weekly_schedule(scheduled_state)), Page)
+
+
+test_weekly_schedule()
+
+
+
+
+
+
 
 @route
 def select_day_form(state: State) -> Page:
@@ -1089,6 +1181,29 @@ def select_day_form(state: State) -> Page:
         Button("Save Selected Day", "select_day"),
         Button("Cancel", "weekly_schedule")
     ])
+
+
+
+def test_select_day_form():
+    """Tests that the weekday selection form renders for different days.
+
+    Args:
+        None
+
+    Returns:
+        None
+    """
+    state = initial_state()
+    assert_equal(type(select_day_form(state)), Page)
+
+    state.selected_day = "Sunday"
+    assert_equal(type(select_day_form(state)), Page)
+
+
+test_select_day_form()
+
+
+
 
 
 
@@ -1198,6 +1313,29 @@ def focus_timer(state: State) -> Page:
 
 
 
+def test_focus_timer():
+    """Tests the timer page in study and break modes.
+
+    Args:
+        None
+
+    Returns:
+        None
+    """
+    state = initial_state()
+    assert_equal(type(focus_timer(state)), Page)
+
+    state.timer_mode = "break"
+    assert_equal(type(focus_timer(state)), Page)
+
+
+test_focus_timer()
+
+
+
+
+
+
 
 @route
 def timer_finished(state: State) -> Page:
@@ -1276,6 +1414,30 @@ def timer_settings(state: State) -> Page:
         Button("Save Timer Settings", "save_timer_settings"),
         Button("Cancel", "focus_timer")
     ])
+
+
+
+def test_timer_settings():
+    """Tests that timer settings render with default and changed durations.
+
+    Args:
+        None
+
+    Returns:
+        None
+    """
+    state = initial_state()
+    assert_equal(type(timer_settings(state)), Page)
+
+    state.study_duration = 40
+    state.break_duration = 8
+    assert_equal(type(timer_settings(state)), Page)
+
+
+test_timer_settings()
+
+
+
 
 
 
@@ -1464,6 +1626,33 @@ def life_planner(state: State) -> Page:
 
 
 
+def test_life_planner():
+    """Tests the life planner with no tasks and with unfinished tasks.
+
+    Args:
+        None
+
+    Returns:
+        None
+    """
+    empty_state = initial_state()
+    assert_equal(type(life_planner(empty_state)), Page)
+
+    populated_state = initial_state()
+    populated_state.tasks.append(
+        Task("Study for exam", "Academic", 90, "Wednesday",
+             "High", False, "Wednesday", "Due day")
+    )
+    assert_equal(type(life_planner(populated_state)), Page)
+
+
+test_life_planner()
+
+
+
+
+
+
 
 # ---------------------------------------------------------
 # START APPLICATION
@@ -1471,4 +1660,6 @@ def life_planner(state: State) -> Page:
 
 
 start_server(initial_state())
+
+
 
