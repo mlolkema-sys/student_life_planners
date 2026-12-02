@@ -1,0 +1,6074 @@
+Using the given LLM
+Given what you already understand from the project requirements, how would you recommend that I begin my project?
+Phase 1: Set up the project
+Start here
+Before building the website, make sure you can create and run a basic Drafter application.
+Your first goals are:
+Create your project file.
+Import Drafter.
+Create your State dataclass.
+Create a basic home page.
+Make sure the application runs.
+I would start with this basic structure:
+from drafter import *
+from dataclasses import dataclass
+
+@dataclass
+class Task:
+    name: str
+    category: str
+    duration: int
+    deadline_day: str
+    priority: str
+    completed: bool
+    scheduled_day: str
+    scheduled_time: str
+
+
+@dataclass
+class State:
+    tasks: list[Task]
+    selected_day: str
+    study_duration: int
+    break_duration: int
+    timer_mode: str
+
+
+@route
+def home(state: State) -> Page:
+    return Page(state, [
+        Heading("Student Life Planner"),
+        Text("Organize your schoolwork and personal responsibilities!"),
+        Button("My Tasks", my_tasks),
+        Button("Weekly Schedule", weekly_schedule),
+        Button("Focus Timer", focus_timer),
+        Button("Life Planner", life_planner)
+    ])
+
+
+@route
+def my_tasks(state: State) -> Page:
+    return Page(state, [
+        Heading("My Tasks"),
+        Button("Home", home)
+    ])
+
+
+@route
+def weekly_schedule(state: State) -> Page:
+    return Page(state, [
+        Heading("Weekly Schedule"),
+        Button("Home", home)
+    ])
+
+
+@route
+def focus_timer(state: State) -> Page:
+    return Page(state, [
+        Heading("Focus Timer"),
+        Button("Home", home)
+    ])
+
+
+@route
+def life_planner(state: State) -> Page:
+    return Page(state, [
+        Heading("Life Planner"),
+        Button("Home", home)
+    ])
+
+
+def initial_state() -> State:
+    return State(
+        tasks=[],
+        selected_day="Monday",
+        study_duration=25,
+        break_duration=5,
+        timer_mode="study"
+    )
+
+
+This is great thank you! It runs correctly in Thonny! Can you help me continue the code so it runs properly and meets all requirements?
+
+First, I need two things from you
+1. Please paste your current working Python code here.
+I want to continue from the exact version that runs in Thonny rather than accidentally changing something that already works.
+2. Please share your final project grading rubric or coding requirements.
+I can see the project planning worksheet you uploaded, but it doesn't contain the complete implementation requirements.
+CS1 Final Project Alpha F26.pdf
+Once I have those, I'll:
+Review your existing code.
+Identify what you've already completed.
+Show you exactly what to add next.
+Explain what each new section does.
+Give you code in manageable pieces that you can test in Thonny.
+Working code…(copied from previous chat)
+
+I need…
+At least 7 routes.
+At least 5 pages.
+The implementation of the State dataclass must have at least 4 fields.
+At least one field must be a list of class instances or a dictionary of class instances.
+At least 4 state fields, including the list or dictionary of class instances, must each be meaningfully modified in at least one route; those 4 state fields cannot be constants.
+At least 3 input fields
+At least 3 meaningful if statements.
+At least 1 loop that iterates over an attribute of the list of class instances or dictionary of class instances in a meaningful way.
+The site should have a legitimate purpose or functionality.
+No global variables (global constants)
+You must use the Drafter library.
+And I have made the variable names as clear as I can…
+State class that includes…
+tasks: list[Task] - Stores academic/personal responsibilities
+schedule: list[Task] - Stores activities in specific times/days
+selected_day: str - Stores day the student currently views. Changes when the student selects a different day.
+study_duration: int - preferred study time (input by student)
+break_duration: int - preferred break time
+timer_mode: str - stores study or break mode
+Task dataclass that includes…
+name: str - name of assignment
+category: str - type of task, personal, academic, etc.
+duration: int - estimated time to complete task
+deadline_day: str - day the task should be completed
+priority: str - urgency level. Can be changed based on the deadline.
+completed: bool - updates whenever student has finished a task.
+scheduled_day: str - stores day the task is placed on. 
+scheduled_time: str - stores assigned start time.
+Routes that look like…
+home() - Main dashboard and overview of schedule.
+my_tasks() - Shows assignments and responsibilities
+add_task() - Processes entered information and creates an objective.
+delete_task() - Removes a task from the list.
+complete_task() - Shows which tasks have been created.
+weekly_schedule() - Shows weekly calendar with activities.
+generate_schedule() - Schedules tasks in available time frames.
+focus_timer() - Shows study timer and timer for breaks, allows switching between them.
+life_planner() - Shows only the personal responsibilities.
+Ages that look like…
+Home - overview of all tasks
+Tasks - Allows for editing and viewing of all tasks.
+Schedule - Shows classes, study sessions, and personal responsibilities. Allows the student to edit the schedule.
+Timer - Contains a study and break timer.
+Life planner - shows organization of personal life/responsibilities.
+User input that looks like…
+TextBox - Task name & Task duration - User inputs name of task and how long they predict the task to take.
+SelectBox - Task category & Deadline day & Study break and preferences
+CheckBox - Task completion - can mark an assignment as completed.
+If statements to decide…
+Task priority -  Decides what level of priority a task should receive based on the due date.
+Task completion - Program recognizes when a task has been completed.
+Available Time - Checks whether a task can fit in an available timeslot.
+Timer mode - Decides when a study session is active.
+Task category - Determines type of category for the task like personal or academic.
+And a loop that will…
+A for loop that will iterate over lists in the Task dataclass. Allows for the program to display and organize tasks with their name, category, deadline and more on the Page. It also will be able to differentiate between completed tasks and those that still need to be done.
+
+
+The codes need to have proper docstrings that are no more than 120 characters per line. 
+
+
+I would also like each aspect to have 1-3 unit tests when possible.
+
+
+
+
+Your current code is a good starting point! You've already completed the two dataclasses, created five pages, and connected the navigation buttons. We can build on what you have rather than starting over. 
+How we'll build it
+I'd split the implementation into these milestones:
+Milestone 1: Add tasks, display them, complete them, and delete them.
+Milestone 2: Generate a simple weekly schedule.
+Milestone 3: Add study and break timer settings.
+Milestone 4: Add the personal responsibility view.
+Milestone 5: Add local storage if your course requirements and Drafter setup support it.
+Milestone 6: Add and run unit tests.
+Let's start with Milestone 1 and make sure it works before moving on. That gives us a solid, testable foundation.
+I've checked the current Drafter documentation, including its form inputs, route arguments, and built-in testing functions. The good news is that Drafter supports everything we need for the first version.
+Drafter Documentation+3
+I'm going to give you a first substantial upgrade that preserves your naming conventions and adds working functionality.
+One important design decision: we'll use a dropdown to select a task, a checkbox to mark it complete, and buttons to complete or delete it. This is easier to implement reliably than creating separate controls for every task.
+Part 1 — Updated application
+Replace your current code with the following version. I've kept the five main pages and added the routes needed to handle the forms.
+Working features included
+Add tasks with four pieces of information.
+Automatically assign a priority based on the deadline.
+Display tasks using a loop.
+Mark tasks complete or incomplete.
+Delete tasks.
+Select the day displayed in the schedule.
+Change study and break durations.
+Switch between study and break timer modes.
+View personal responsibilities separately.
+Code Completion
+
+
+from drafter import *
+from dataclasses import dataclass
+
+
+
+
+@dataclass
+class Task:
+    """Stores information about one academic or personal task."""
+
+
+    name: str
+    category: str
+    duration: int
+    deadline_day: str
+    priority: str
+    completed: bool
+    scheduled_day: str
+    scheduled_time: str
+
+
+
+
+@dataclass
+class State:
+    """Stores information shared across the Student Life Planner."""
+
+
+    tasks: list[Task]
+    schedule: list[Task]
+    selected_day: str
+    study_duration: int
+    break_duration: int
+    timer_mode: str
+
+
+
+
+def initial_state() -> State:
+    """Creates the starting state for the application."""
+
+
+    return State(
+        tasks=[],
+        schedule=[],
+        selected_day="Monday",
+        study_duration=25,
+        break_duration=5,
+        timer_mode="study"
+    )
+
+
+
+
+def calculate_priority(deadline_day: str, selected_day: str) -> str:
+    """Assigns task priority based on how soon its deadline occurs."""
+
+
+    weekdays = (
+        "Monday", "Tuesday", "Wednesday", "Thursday",
+        "Friday", "Saturday", "Sunday"
+    )
+
+
+    if deadline_day not in weekdays or selected_day not in weekdays:
+        return "Medium"
+
+
+    days_until_deadline = (
+        weekdays.index(deadline_day) - weekdays.index(selected_day)
+    ) % 7
+
+
+    if days_until_deadline <= 1:
+        return "High"
+    elif days_until_deadline <= 3:
+        return "Medium"
+    else:
+        return "Low"
+
+
+
+
+@route
+def home(state: State) -> Page:
+    """Displays the main dashboard and navigation buttons."""
+
+
+    completed_count = 0
+
+
+    for task in state.tasks:
+        if task.completed:
+            completed_count += 1
+
+
+    return Page(state, [
+        Heading("Student Life Planner"),
+        Text("Organize your schoolwork and personal responsibilities!"),
+        Text("Total Tasks: " + str(len(state.tasks))),
+        Text("Completed Tasks: " + str(completed_count)),
+        Button("My Tasks", "my_tasks"),
+        Button("Weekly Schedule", "weekly_schedule"),
+        Button("Focus Timer", "focus_timer"),
+        Button("Life Planner", "life_planner")
+    ])
+
+
+
+
+@route
+def my_tasks(state: State) -> Page:
+    """Displays all tasks and provides completion and deletion buttons."""
+
+
+    page_content = [
+        Heading("My Tasks"),
+        Button("Add a New Task", "new_task")
+    ]
+
+
+    if len(state.tasks) == 0:
+        page_content.append(Text("You have not added any tasks yet."))
+
+
+    for index, task in enumerate(state.tasks):
+        if task.completed:
+            status = "Completed"
+        else:
+            status = "Not Completed"
+
+
+        page_content.append(Heading(task.name, 3))
+        page_content.append(Text("Category: " + task.category))
+        page_content.append(Text("Duration: " + str(task.duration) + " minutes"))
+        page_content.append(Text("Deadline: " + task.deadline_day))
+        page_content.append(Text("Priority: " + task.priority))
+        page_content.append(Text("Status: " + status))
+
+
+        page_content.append(
+            Button(
+                "Mark Complete",
+                "complete_task",
+                [Argument("task_index", index)]
+            )
+        )
+
+
+        page_content.append(
+            Button(
+                "Delete Task",
+                "delete_task",
+                [Argument("task_index", index)]
+            )
+        )
+
+
+    page_content.append(Button("Home", "home"))
+
+
+    return Page(state, page_content)
+
+
+
+
+@route
+def new_task(state: State) -> Page:
+    """Displays the form used to create a new task."""
+
+
+    return Page(state, [
+        Heading("Add a New Task"),
+        Text("Task Name:"),
+        TextBox("task_name"),
+        Text("Estimated Duration in Minutes:"),
+        TextBox("duration", 30, "number"),
+        Text("Task Category:"),
+        SelectBox(
+            "category",
+            ["Academic", "Chore", "Personal"]
+        ),
+        Text("Deadline Day:"),
+        SelectBox(
+            "deadline_day",
+            [
+                "Monday", "Tuesday", "Wednesday", "Thursday",
+                "Friday", "Saturday", "Sunday"
+            ]
+        ),
+        CheckBox("is_completed", False),
+        Text("Check this box if the task is already completed."),
+        Button("Save Task", "add_task")
+    ])
+
+
+
+
+@route
+def add_task(
+    state: State,
+    task_name: str,
+    duration: int,
+    category: str,
+    deadline_day: str,
+    is_completed: bool
+) -> Page:
+    """Validates the form and adds a new Task to State."""
+
+
+    if task_name.strip() == "" or duration <= 0:
+        return Page(state, [
+            Heading("Invalid Task"),
+            Text("Enter a task name and a duration greater than zero."),
+            Button("Return to Tasks", "my_tasks")
+        ])
+
+
+    priority = calculate_priority(
+        deadline_day,
+        state.selected_day
+    )
+
+
+    new_task = Task(
+        name=task_name.strip(),
+        category=category,
+        duration=duration,
+        deadline_day=deadline_day,
+        priority=priority,
+        completed=is_completed,
+        scheduled_day="Not Scheduled",
+        scheduled_time="Not Scheduled"
+    )
+
+
+    state.tasks.append(new_task)
+
+
+    return my_tasks(state)
+
+
+
+
+@route
+def complete_task(state: State, task_index: int) -> Page:
+    """Marks the selected task as completed."""
+
+
+    if 0 <= task_index < len(state.tasks):
+        state.tasks[task_index].completed = True
+
+
+    return my_tasks(state)
+
+
+
+
+@route
+def delete_task(state: State, task_index: int) -> Page:
+    """Removes the selected task from the task list."""
+
+
+    if 0 <= task_index < len(state.tasks):
+        del state.tasks[task_index]
+
+
+    return my_tasks(state)
+
+
+
+
+@route
+def weekly_schedule(state: State) -> Page:
+    """Displays tasks scheduled for the selected day."""
+
+
+    page_content = [
+        Heading("Weekly Schedule"),
+        Text("Currently Viewing: " + state.selected_day),
+        Button("Change Selected Day", "select_day_form")
+    ]
+
+
+    for task in state.schedule:
+        if task.scheduled_day == state.selected_day:
+            page_content.append(
+                Text(task.scheduled_time + " - " + task.name)
+            )
+
+
+    page_content.append(Button("Home", "home"))
+
+
+    return Page(state, page_content)
+
+
+
+
+@route
+def select_day_form(state: State) -> Page:
+    """Displays the form for choosing a schedule day."""
+
+
+    return Page(state, [
+        Heading("Choose a Day"),
+        SelectBox(
+            "new_day",
+            [
+                "Monday", "Tuesday", "Wednesday", "Thursday",
+                "Friday", "Saturday", "Sunday"
+            ],
+            state.selected_day
+        ),
+        Button("Save Selected Day", "select_day")
+    ])
+
+
+
+
+@route
+def select_day(state: State, new_day: str) -> Page:
+    """Updates the day displayed on the weekly schedule."""
+
+
+    state.selected_day = new_day
+
+
+    return weekly_schedule(state)
+
+
+
+
+@route
+def focus_timer(state: State) -> Page:
+    """Displays the study timer settings and current timer mode."""
+
+
+    return Page(state, [
+        Heading("Focus Timer"),
+        Text("Study Duration: " + str(state.study_duration) + " minutes"),
+        Text("Break Duration: " + str(state.break_duration) + " minutes"),
+        Text("Current Mode: " + state.timer_mode),
+        Button("Change Timer Settings", "timer_settings"),
+        Button("Switch Timer Mode", "change_timer_mode"),
+        Button("Home", "home")
+    ])
+
+
+
+
+@route
+def timer_settings(state: State) -> Page:
+    """Displays inputs for changing study and break durations."""
+
+
+    return Page(state, [
+        Heading("Timer Settings"),
+        Text("Study Duration in Minutes:"),
+        TextBox("new_study_duration", state.study_duration, "number"),
+        Text("Break Duration in Minutes:"),
+        TextBox("new_break_duration", state.break_duration, "number"),
+        Button("Save Timer Settings", "save_timer_settings")
+    ])
+
+
+
+
+@route
+def save_timer_settings(
+    state: State,
+    new_study_duration: int,
+    new_break_duration: int
+) -> Page:
+    """Updates study and break durations after validation."""
+
+
+    if new_study_duration > 0 and new_break_duration > 0:
+        state.study_duration = new_study_duration
+        state.break_duration = new_break_duration
+
+
+    return focus_timer(state)
+
+
+
+
+@route
+def change_timer_mode(state: State) -> Page:
+    """Switches the timer between study and break modes."""
+
+
+    if state.timer_mode == "study":
+        state.timer_mode = "break"
+    else:
+        state.timer_mode = "study"
+
+
+    return focus_timer(state)
+
+
+
+
+@route
+def life_planner(state: State) -> Page:
+    """Displays personal chores and responsibilities."""
+
+
+    page_content = [
+        Heading("Life Planner"),
+        Text("Your Personal Responsibilities")
+    ]
+
+
+    for task in state.tasks:
+        if task.category == "Chore" or task.category == "Personal":
+            if task.completed:
+                status = "Completed"
+            else:
+                status = "Not Completed"
+
+
+            page_content.append(
+                Text(task.name + " - " + status)
+            )
+
+
+    page_content.append(Button("My Tasks", "my_tasks"))
+    page_content.append(Button("Home", "home"))
+
+
+    return Page(state, page_content)
+
+
+
+
+# -----------------------------------------
+# UNIT TESTS
+# -----------------------------------------
+
+
+# Test 1: Adding a task assigns the correct priority.
+test_state = initial_state()
+
+
+assert_state(
+    add_task(
+        test_state,
+        "Biology Exam",
+        90,
+        "Academic",
+        "Monday",
+        False
+    ),
+    State(
+        tasks=[
+            Task(
+                "Biology Exam",
+                "Academic",
+                90,
+                "Monday",
+                "High",
+                False,
+                "Not Scheduled",
+                "Not Scheduled"
+            )
+        ],
+        schedule=[],
+        selected_day="Monday",
+        study_duration=25,
+        break_duration=5,
+        timer_mode="study"
+    )
+)
+
+
+# Test 2: Completing a task changes its completed field.
+test_state = initial_state()
+test_state.tasks.append(
+    Task("History Essay", "Academic", 60, "Wednesday",
+         "Medium", False, "Not Scheduled", "Not Scheduled")
+)
+
+
+assert_state(
+    complete_task(test_state, 0),
+    State(
+        tasks=[
+            Task("History Essay", "Academic", 60, "Wednesday",
+                 "Medium", True, "Not Scheduled", "Not Scheduled")
+        ],
+        schedule=[],
+        selected_day="Monday",
+        study_duration=25,
+        break_duration=5,
+        timer_mode="study"
+    )
+)
+
+
+# Test 3: Deleting a task removes it from State.
+test_state = initial_state()
+test_state.tasks.append(
+    Task("Laundry", "Chore", 30, "Friday",
+         "Low", False, "Not Scheduled", "Not Scheduled")
+)
+
+
+assert_state(
+    delete_task(test_state, 0),
+    initial_state()
+)
+
+
+# Test 4: Selecting a different day updates State.
+assert_state(
+    select_day(initial_state(), "Friday"),
+    State([], [], "Friday", 25, 5, "study")
+)
+
+
+# Test 5: Timer preferences are saved correctly.
+assert_state(
+    save_timer_settings(initial_state(), 30, 10),
+    State([], [], "Monday", 30, 10, "study")
+)
+
+
+# Test 6: The task page displays its Add Task button.
+assert_has(
+    my_tasks(initial_state()),
+    Button("Add a New Task", "new_task")
+)
+
+
+
+
+start_server(initial_state())
+
+
+This is a good start! For functions, I would like the format of the doc strings to keep the purpose that you have right now, have an “Args” that states all arguments that will be put into the function and “Returns” that states what the reader can expect to be returned from the function. I need the unit tests to only be assert_equals imported from the bakery. Please move those to underneath each function that it is testing, with 3 examples for each.
+
+
+Conversation ended due to the limit being reached…
+
+
+Hello I am a Computer Science student and have been given permission to use an LLM to help me code the final project for my intro level course. The goal is to create a site that allows for clarification and better organization of a student's personal and academic life. I want there to be a timer for studying and for taking breaks.
+I need…
+At least 7 routes.
+At least 5 pages.
+The implementation of the State dataclass must have at least 4 fields.
+At least one field must be a list of class instances or a dictionary of class instances.
+At least 4 state fields, including the list or dictionary of class instances, must each be meaningfully modified in at least one route; those 4 state fields cannot be constants.
+At least 3 input fields
+At least 3 meaningful if statements.
+At least 1 loop that iterates over an attribute of the list of class instances or dictionary of class instances in a meaningful way.
+The site should have a legitimate purpose or functionality.
+No global variables (global constants)
+You must use the Drafter library.
+And I have made the variable names as clear as I can…
+State class that includes…
+tasks: list[Task] - Stores academic/personal responsibilities
+schedule: list[Task] - Stores activities in specific times/days
+selected_day: str - Stores day the student currently views. Changes when the student selects a different day.
+study_duration: int - preferred study time (input by student)
+break_duration: int - preferred break time
+timer_mode: str - stores study or break mode
+Task dataclass that includes…
+name: str - name of assignment
+category: str - type of task, personal, academic, etc.
+duration: int - estimated time to complete task
+deadline_day: str - day the task should be completed
+priority: str - urgency level. Can be changed based on the deadline.
+completed: bool - updates whenever student has finished a task.
+scheduled_day: str - stores day the task is placed on. 
+scheduled_time: str - stores assigned start time.
+Routes that look like…
+home() - Main dashboard and overview of schedule.
+my_tasks() - Shows assignments and responsibilities
+add_task() - Processes entered information and creates an objective.
+delete_task() - Removes a task from the list.
+complete_task() - Shows which tasks have been created.
+weekly_schedule() - Shows weekly calendar with activities.
+generate_schedule() - Schedules tasks in available time frames.
+focus_timer() - Shows study timer and timer for breaks, allows switching between them.
+life_planner() - Shows only the personal responsibilities.
+Ages that look like…
+Home - overview of all tasks
+Tasks - Allows for editing and viewing of all tasks.
+Schedule - Shows classes, study sessions, and personal responsibilities. Allows the student to edit the schedule.
+Timer - Contains a study and break timer.
+Life planner - shows organization of personal life/responsibilities.
+User input that looks like…
+TextBox - Task name & Task duration - User inputs name of task and how long they predict the task to take.
+SelectBox - Task category & Deadline day & Study break and preferences
+CheckBox - Task completion - can mark an assignment as completed.
+If statements to decide…
+Task priority -  Decides what level of priority a task should receive based on the due date.
+Task completion - Program recognizes when a task has been completed.
+Available Time - Checks whether a task can fit in an available timeslot.
+Timer mode - Decides when a study session is active.
+Task category - Determines type of category for the task like personal or academic.
+And a loop that will…
+A for loop that will iterate over lists in the Task dataclass. Allows for the program to display and organize tasks with their name, category, deadline and more on the Page. It also will be able to differentiate between completed tasks and those that still need to be done.
+The codes need to have proper docstrings that are no more than 120 characters per line.  I would like the format of the doc strings to keep the purpose that you have right now, have an “Args” that states all arguments that will be put into the function and “Returns” that states what the reader can expect to be returned from the function. I would also like each aspect to have 1-3 unit tests when possible. I need the unit tests to only be assert_equals imported from the bakery. Please move those to underneath each function that it is testing, with 3 examples for each.
+This is the code I am currently working with…(size has been reduced for a shorter document)
+
+
+from drafter import *
+from dataclasses import dataclass
+
+
+
+
+@dataclass
+class Task:
+    """Stores information about one academic or personal task."""
+
+
+    name: str
+    category: str
+    duration: int
+    deadline_day: str
+    priority: str
+    completed: bool
+    scheduled_day: str
+    scheduled_time: str
+
+
+
+
+@dataclass
+class State:
+    """Stores information shared across the Student Life Planner."""
+
+
+    tasks: list[Task]
+    schedule: list[Task]
+    selected_day: str
+    study_duration: int
+    break_duration: int
+    timer_mode: str
+
+
+
+
+def initial_state() -> State:
+    """Creates the starting state for the application."""
+
+
+    return State(
+        tasks=[],
+        schedule=[],
+        selected_day="Monday",
+        study_duration=25,
+        break_duration=5,
+        timer_mode="study"
+    )
+
+
+
+
+def calculate_priority(deadline_day: str, selected_day: str) -> str:
+    """Assigns task priority based on how soon its deadline occurs."""
+
+
+    weekdays = (
+        "Monday", "Tuesday", "Wednesday", "Thursday",
+        "Friday", "Saturday", "Sunday"
+    )
+
+
+    if deadline_day not in weekdays or selected_day not in weekdays:
+        return "Medium"
+
+
+    days_until_deadline = (
+        weekdays.index(deadline_day) - weekdays.index(selected_day)
+    ) % 7
+
+
+    if days_until_deadline <= 1:
+        return "High"
+    elif days_until_deadline <= 3:
+        return "Medium"
+    else:
+        return "Low"
+
+
+
+
+@route
+def home(state: State) -> Page:
+    """Displays the main dashboard and navigation buttons."""
+
+
+    completed_count = 0
+
+
+    for task in state.tasks:
+        if task.completed:
+            completed_count += 1
+
+
+    return Page(state, [
+        Heading("Student Life Planner"),
+        Text("Organize your schoolwork and personal responsibilities!"),
+        Text("Total Tasks: " + str(len(state.tasks))),
+        Text("Completed Tasks: " + str(completed_count)),
+        Button("My Tasks", "my_tasks"),
+        Button("Weekly Schedule", "weekly_schedule"),
+        Button("Focus Timer", "focus_timer"),
+        Button("Life Planner", "life_planner")
+    ])
+
+
+
+
+@route
+def my_tasks(state: State) -> Page:
+    """Displays all tasks and provides completion and deletion buttons."""
+
+
+    page_content = [
+        Heading("My Tasks"),
+        Button("Add a New Task", "new_task")
+    ]
+
+
+    if len(state.tasks) == 0:
+        page_content.append(Text("You have not added any tasks yet."))
+
+
+    for index, task in enumerate(state.tasks):
+        if task.completed:
+            status = "Completed"
+        else:
+            status = "Not Completed"
+
+
+        page_content.append(Heading(task.name, 3))
+        page_content.append(Text("Category: " + task.category))
+        page_content.append(Text("Duration: " + str(task.duration) + " minutes"))
+        page_content.append(Text("Deadline: " + task.deadline_day))
+        page_content.append(Text("Priority: " + task.priority))
+        page_content.append(Text("Status: " + status))
+
+
+        page_content.append(
+            Button(
+                "Mark Complete",
+                "complete_task",
+                [Argument("task_index", index)]
+            )
+        )
+
+
+        page_content.append(
+            Button(
+                "Delete Task",
+                "delete_task",
+                [Argument("task_index", index)]
+            )
+        )
+
+
+    page_content.append(Button("Home", "home"))
+
+
+    return Page(state, page_content)
+
+
+
+
+@route
+def new_task(state: State) -> Page:
+    """Displays the form used to create a new task."""
+
+
+    return Page(state, [
+        Heading("Add a New Task"),
+        Text("Task Name:"),
+        TextBox("task_name"),
+        Text("Estimated Duration in Minutes:"),
+        TextBox("duration", 30, "number"),
+        Text("Task Category:"),
+        SelectBox(
+            "category",
+            ["Academic", "Chore", "Personal"]
+        ),
+        Text("Deadline Day:"),
+        SelectBox(
+            "deadline_day",
+            [
+                "Monday", "Tuesday", "Wednesday", "Thursday",
+                "Friday", "Saturday", "Sunday"
+            ]
+        ),
+        CheckBox("is_completed", False),
+        Text("Check this box if the task is already completed."),
+        Button("Save Task", "add_task")
+    ])
+
+
+
+
+@route
+def add_task(
+    state: State,
+    task_name: str,
+    duration: int,
+    category: str,
+    deadline_day: str,
+    is_completed: bool
+) -> Page:
+    """Validates the form and adds a new Task to State."""
+
+
+    if task_name.strip() == "" or duration <= 0:
+        return Page(state, [
+            Heading("Invalid Task"),
+            Text("Enter a task name and a duration greater than zero."),
+            Button("Return to Tasks", "my_tasks")
+        ])
+
+
+    priority = calculate_priority(
+        deadline_day,
+        state.selected_day
+    )
+
+
+    new_task = Task(
+        name=task_name.strip(),
+        category=category,
+        duration=duration,
+        deadline_day=deadline_day,
+        priority=priority,
+        completed=is_completed,
+        scheduled_day="Not Scheduled",
+        scheduled_time="Not Scheduled"
+    )
+
+
+    state.tasks.append(new_task)
+
+
+    return my_tasks(state)
+
+
+
+
+@route
+def complete_task(state: State, task_index: int) -> Page:
+    """Marks the selected task as completed."""
+
+
+    if 0 <= task_index < len(state.tasks):
+        state.tasks[task_index].completed = True
+
+
+    return my_tasks(state)
+
+
+
+
+@route
+def delete_task(state: State, task_index: int) -> Page:
+    """Removes the selected task from the task list."""
+
+
+    if 0 <= task_index < len(state.tasks):
+        del state.tasks[task_index]
+
+
+    return my_tasks(state)
+
+
+
+
+@route
+def weekly_schedule(state: State) -> Page:
+    """Displays tasks scheduled for the selected day."""
+
+
+    page_content = [
+        Heading("Weekly Schedule"),
+        Text("Currently Viewing: " + state.selected_day),
+        Button("Change Selected Day", "select_day_form")
+    ]
+
+
+    for task in state.schedule:
+        if task.scheduled_day == state.selected_day:
+            page_content.append(
+                Text(task.scheduled_time + " - " + task.name)
+            )
+
+
+    page_content.append(Button("Home", "home"))
+
+
+    return Page(state, page_content)
+
+
+
+
+@route
+def select_day_form(state: State) -> Page:
+    """Displays the form for choosing a schedule day."""
+
+
+    return Page(state, [
+        Heading("Choose a Day"),
+        SelectBox(
+            "new_day",
+            [
+                "Monday", "Tuesday", "Wednesday", "Thursday",
+                "Friday", "Saturday", "Sunday"
+            ],
+            state.selected_day
+        ),
+        Button("Save Selected Day", "select_day")
+    ])
+
+
+
+
+@route
+def select_day(state: State, new_day: str) -> Page:
+    """Updates the day displayed on the weekly schedule."""
+
+
+    state.selected_day = new_day
+
+
+    return weekly_schedule(state)
+
+
+
+
+@route
+def focus_timer(state: State) -> Page:
+    """Displays the study timer settings and current timer mode."""
+
+
+    return Page(state, [
+        Heading("Focus Timer"),
+        Text("Study Duration: " + str(state.study_duration) + " minutes"),
+        Text("Break Duration: " + str(state.break_duration) + " minutes"),
+        Text("Current Mode: " + state.timer_mode),
+        Button("Change Timer Settings", "timer_settings"),
+        Button("Switch Timer Mode", "change_timer_mode"),
+        Button("Home", "home")
+    ])
+
+
+
+
+@route
+def timer_settings(state: State) -> Page:
+    """Displays inputs for changing study and break durations."""
+
+
+    return Page(state, [
+        Heading("Timer Settings"),
+        Text("Study Duration in Minutes:"),
+        TextBox("new_study_duration", state.study_duration, "number"),
+        Text("Break Duration in Minutes:"),
+        TextBox("new_break_duration", state.break_duration, "number"),
+        Button("Save Timer Settings", "save_timer_settings")
+    ])
+
+
+
+
+@route
+def save_timer_settings(
+    state: State,
+    new_study_duration: int,
+    new_break_duration: int
+) -> Page:
+    """Updates study and break durations after validation."""
+
+
+    if new_study_duration > 0 and new_break_duration > 0:
+        state.study_duration = new_study_duration
+        state.break_duration = new_break_duration
+
+
+    return focus_timer(state)
+
+
+
+
+@route
+def change_timer_mode(state: State) -> Page:
+    """Switches the timer between study and break modes."""
+
+
+    if state.timer_mode == "study":
+        state.timer_mode = "break"
+    else:
+        state.timer_mode = "study"
+
+
+    return focus_timer(state)
+
+
+
+
+@route
+def life_planner(state: State) -> Page:
+    """Displays personal chores and responsibilities."""
+
+
+    page_content = [
+        Heading("Life Planner"),
+        Text("Your Personal Responsibilities")
+    ]
+
+
+    for task in state.tasks:
+        if task.category == "Chore" or task.category == "Personal":
+            if task.completed:
+                status = "Completed"
+            else:
+                status = "Not Completed"
+
+
+            page_content.append(
+                Text(task.name + " - " + status)
+            )
+
+
+    page_content.append(Button("My Tasks", "my_tasks"))
+    page_content.append(Button("Home", "home"))
+
+
+    return Page(state, page_content)
+
+
+
+
+# -----------------------------------------
+# UNIT TESTS
+# -----------------------------------------
+
+
+# Test 1: Adding a task assigns the correct priority.
+test_state = initial_state()
+
+
+assert_state(
+    add_task(
+        test_state,
+        "Biology Exam",
+        90,
+        "Academic",
+        "Monday",
+        False
+    ),
+    State(
+        tasks=[
+            Task(
+                "Biology Exam",
+                "Academic",
+                90,
+                "Monday",
+                "High",
+                False,
+                "Not Scheduled",
+                "Not Scheduled"
+            )
+        ],
+        schedule=[],
+        selected_day="Monday",
+        study_duration=25,
+        break_duration=5,
+        timer_mode="study"
+    )
+)
+
+
+# Test 2: Completing a task changes its completed field.
+test_state = initial_state()
+test_state.tasks.append(
+    Task("History Essay", "Academic", 60, "Wednesday",
+         "Medium", False, "Not Scheduled", "Not Scheduled")
+)
+
+
+assert_state(
+    complete_task(test_state, 0),
+    State(
+        tasks=[
+            Task("History Essay", "Academic", 60, "Wednesday",
+                 "Medium", True, "Not Scheduled", "Not Scheduled")
+        ],
+        schedule=[],
+        selected_day="Monday",
+        study_duration=25,
+        break_duration=5,
+        timer_mode="study"
+    )
+)
+
+
+# Test 3: Deleting a task removes it from State.
+test_state = initial_state()
+test_state.tasks.append(
+    Task("Laundry", "Chore", 30, "Friday",
+         "Low", False, "Not Scheduled", "Not Scheduled")
+)
+
+
+assert_state(
+    delete_task(test_state, 0),
+    initial_state()
+)
+
+
+# Test 4: Selecting a different day updates State.
+assert_state(
+    select_day(initial_state(), "Friday"),
+    State([], [], "Friday", 25, 5, "study")
+)
+
+
+# Test 5: Timer preferences are saved correctly.
+assert_state(
+    save_timer_settings(initial_state(), 30, 10),
+    State([], [], "Monday", 30, 10, "study")
+)
+
+
+# Test 6: The task page displays its Add Task button.
+assert_has(
+    my_tasks(initial_state()),
+    Button("Add a New Task", "new_task")
+)
+start_server(initial_state())
+I'll preserve your existing design and keep the tests focused on functions that perform logic or change State. Pages that only display content are better checked by running the application in Drafter.
+Here is the revised version of your current program. I have kept your existing routes and variable names, added the requested Args and Returns sections to function docstrings, and put three Bakery tests immediately below each function with meaningful logic to test.
+I have not added a pretend automatic scheduler: your current State does not record the hours when a student is available, so a scheduler cannot reliably determine whether a task fits. The code below preserves your schedule field, but you will need to add availability information before generate_schedule() can be implemented meaningfully.
+
+
+from drafter import *
+from dataclasses import dataclass
+from bakery import assert_equal
+@dataclass
+class Task:
+    """Stores information about one academic or personal task."""
+
+
+    name: str
+    category: str
+    duration: int
+    deadline_day: str
+    priority: str
+    completed: bool
+    scheduled_day: str
+    scheduled_time: str
+
+
+
+
+@dataclass
+class State:
+    """Stores information shared across the Student Life Planner."""
+
+
+    tasks: list[Task]
+    schedule: list[Task]
+    selected_day: str
+    study_duration: int
+    break_duration: int
+    timer_mode: str
+
+
+
+
+def initial_state() -> State:
+    """
+    Creates the starting state for the application.
+
+
+    Args:
+        None
+
+
+    Returns:
+        State: The application state with default settings and empty lists.
+    """
+    return State(
+        tasks=[],
+        schedule=[],
+        selected_day="Monday",
+        study_duration=25,
+        break_duration=5,
+        timer_mode="study"
+    )
+
+
+
+
+def test_initial_state():
+    """
+    Tests that the application starts with the correct default values.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    assert_equal(initial_state(), State([], [], "Monday", 25, 5, "study"))
+    assert_equal(initial_state().tasks, [])
+    assert_equal(initial_state().schedule, [])
+
+
+
+
+test_initial_state()
+
+
+
+
+def calculate_priority(deadline_day: str, selected_day: str) -> str:
+    """
+    Assigns task priority based on how soon its deadline occurs.
+
+
+    Args:
+        deadline_day (str): The weekday when the task is due.
+        selected_day (str): The weekday currently selected by the student.
+
+
+    Returns:
+        str: The priority level, either High, Medium, or Low.
+    """
+    weekdays = (
+        "Monday", "Tuesday", "Wednesday", "Thursday",
+        "Friday", "Saturday", "Sunday"
+    )
+
+
+    if deadline_day not in weekdays or selected_day not in weekdays:
+        return "Medium"
+
+
+    days_until_deadline = (
+        weekdays.index(deadline_day) - weekdays.index(selected_day)
+    ) % 7
+
+
+    if days_until_deadline <= 1:
+        return "High"
+    elif days_until_deadline <= 3:
+        return "Medium"
+    else:
+        return "Low"
+
+
+
+
+def test_calculate_priority():
+    """
+    Tests priority results for different deadline distances.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    assert_equal(calculate_priority("Monday", "Monday"), "High")
+    assert_equal(calculate_priority("Wednesday", "Monday"), "Medium")
+    assert_equal(calculate_priority("Friday", "Monday"), "Low")
+
+
+
+
+test_calculate_priority()
+
+
+
+
+@route
+def home(state: State) -> Page:
+    """
+    Displays the main dashboard and navigation buttons.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: The dashboard with task totals and navigation buttons.
+    """
+    completed_count = 0
+
+
+    for task in state.tasks:
+        if task.completed:
+            completed_count += 1
+
+
+    return Page(state, [
+        Heading("Student Life Planner"),
+        Text("Organize your schoolwork and personal responsibilities!"),
+        Text("Total Tasks: " + str(len(state.tasks))),
+        Text("Completed Tasks: " + str(completed_count)),
+        Button("My Tasks", "my_tasks"),
+        Button("Weekly Schedule", "weekly_schedule"),
+        Button("Focus Timer", "focus_timer"),
+        Button("Life Planner", "life_planner")
+    ])
+
+
+
+
+@route
+def my_tasks(state: State) -> Page:
+    """
+    Displays all tasks and provides completion and deletion buttons.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: A page showing tasks and their details.
+    """
+    page_content = [
+        Heading("My Tasks"),
+        Button("Add a New Task", "new_task")
+    ]
+
+
+    if len(state.tasks) == 0:
+        page_content.append(Text("You have not added any tasks yet."))
+
+
+    for index, task in enumerate(state.tasks):
+        if task.completed:
+            status = "Completed"
+        else:
+            status = "Not Completed"
+
+
+        page_content.append(Heading(task.name, 3))
+        page_content.append(Text("Category: " + task.category))
+        page_content.append(Text("Duration: " + str(task.duration) + " minutes"))
+        page_content.append(Text("Deadline: " + task.deadline_day))
+        page_content.append(Text("Priority: " + task.priority))
+        page_content.append(Text("Status: " + status))
+
+
+        page_content.append(
+            Button(
+                "Mark Complete",
+                "complete_task",
+                [Argument("task_index", index)]
+            )
+        )
+
+
+        page_content.append(
+            Button(
+                "Delete Task",
+                "delete_task",
+                [Argument("task_index", index)]
+            )
+        )
+
+
+    page_content.append(Button("Home", "home"))
+
+
+    return Page(state, page_content)
+
+
+
+
+@route
+def new_task(state: State) -> Page:
+    """
+    Displays the form used to create a new task.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: A form for entering a task's information.
+    """
+    return Page(state, [
+        Heading("Add a New Task"),
+        Text("Task Name:"),
+        TextBox("task_name"),
+        Text("Estimated Duration in Minutes:"),
+        TextBox("duration", 30, "number"),
+        Text("Task Category:"),
+        SelectBox(
+            "category",
+            ["Academic", "Chore", "Personal"]
+        ),
+        Text("Deadline Day:"),
+        SelectBox(
+            "deadline_day",
+            [
+                "Monday", "Tuesday", "Wednesday", "Thursday",
+                "Friday", "Saturday", "Sunday"
+            ]
+        ),
+        CheckBox("is_completed", False),
+        Text("Check this box if the task is already completed."),
+        Button("Save Task", "add_task")
+    ])
+
+
+
+
+@route
+def add_task(
+    state: State,
+    task_name: str,
+    duration: int,
+    category: str,
+    deadline_day: str,
+    is_completed: bool
+) -> Page:
+    """
+    Validates the form and adds a new Task to State.
+
+
+    Args:
+        state (State): The current application state.
+        task_name (str): The name entered for the task.
+        duration (int): The estimated time needed in minutes.
+        category (str): The task category.
+        deadline_day (str): The weekday when the task is due.
+        is_completed (bool): Whether the task is already completed.
+
+
+    Returns:
+        Page: The task list or an error page if the input is invalid.
+    """
+    if task_name.strip() == "" or duration <= 0:
+        return Page(state, [
+            Heading("Invalid Task"),
+            Text("Enter a task name and a duration greater than zero."),
+            Button("Return to Tasks", "my_tasks")
+        ])
+
+
+    priority = calculate_priority(
+        deadline_day,
+        state.selected_day
+    )
+
+
+    new_task = Task(
+        name=task_name.strip(),
+        category=category,
+        duration=duration,
+        deadline_day=deadline_day,
+        priority=priority,
+        completed=is_completed,
+        scheduled_day="Not Scheduled",
+        scheduled_time="Not Scheduled"
+    )
+
+
+    state.tasks.append(new_task)
+
+
+    return my_tasks(state)
+
+
+
+
+def test_add_task():
+    """
+    Tests adding valid tasks and rejecting invalid task information.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    add_task(state_one, "Biology Exam", 90, "Academic", "Monday", False)
+    assert_equal(len(state_one.tasks), 1)
+    assert_equal(state_one.tasks[0].priority, "High")
+
+
+    state_two = initial_state()
+    add_task(state_two, "   ", 30, "Personal", "Tuesday", False)
+    assert_equal(len(state_two.tasks), 0)
+
+
+    state_three = initial_state()
+    add_task(state_three, "Laundry", 0, "Chore", "Friday", False)
+    assert_equal(len(state_three.tasks), 0)
+
+
+
+
+test_add_task()
+
+
+
+
+@route
+def complete_task(state: State, task_index: int) -> Page:
+    """
+    Marks the selected task as completed.
+
+
+    Args:
+        state (State): The current application state.
+        task_index (int): The position of the task in the task list.
+
+
+    Returns:
+        Page: The updated task list.
+    """
+    if 0 <= task_index < len(state.tasks):
+        state.tasks[task_index].completed = True
+
+
+    return my_tasks(state)
+
+
+
+
+def test_complete_task():
+    """
+    Tests completing tasks and handling invalid task positions.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    state_one.tasks.append(
+        Task("History Essay", "Academic", 60, "Wednesday",
+             "Medium", False, "Not Scheduled", "Not Scheduled")
+    )
+    complete_task(state_one, 0)
+    assert_equal(state_one.tasks[0].completed, True)
+
+
+    state_two = initial_state()
+    state_two.tasks.append(
+        Task("Laundry", "Chore", 30, "Friday",
+             "Low", False, "Not Scheduled", "Not Scheduled")
+    )
+    complete_task(state_two, 1)
+    assert_equal(state_two.tasks[0].completed, False)
+
+
+    state_three = initial_state()
+    complete_task(state_three, 0)
+    assert_equal(state_three.tasks, [])
+
+
+
+
+test_complete_task()
+
+
+
+
+@route
+def delete_task(state: State, task_index: int) -> Page:
+    """
+    Removes the selected task from the task list.
+
+
+    Args:
+        state (State): The current application state.
+        task_index (int): The position of the task in the task list.
+
+
+    Returns:
+        Page: The updated task list.
+    """
+    if 0 <= task_index < len(state.tasks):
+        del state.tasks[task_index]
+
+
+    return my_tasks(state)
+
+
+
+
+def test_delete_task():
+    """
+    Tests deleting tasks and handling invalid task positions.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    state_one.tasks.append(
+        Task("Laundry", "Chore", 30, "Friday",
+             "Low", False, "Not Scheduled", "Not Scheduled")
+    )
+    delete_task(state_one, 0)
+    assert_equal(state_one.tasks, [])
+
+
+    state_two = initial_state()
+    state_two.tasks.append(
+        Task("Study", "Academic", 45, "Tuesday",
+             "High", False, "Not Scheduled", "Not Scheduled")
+    )
+    delete_task(state_two, 5)
+    assert_equal(len(state_two.tasks), 1)
+
+
+    state_three = initial_state()
+    delete_task(state_three, 0)
+    assert_equal(state_three.tasks, [])
+
+
+
+
+test_delete_task()
+
+
+
+
+@route
+def weekly_schedule(state: State) -> Page:
+    """
+    Displays tasks scheduled for the selected day.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: A page showing scheduled tasks for the selected day.
+    """
+    page_content = [
+        Heading("Weekly Schedule"),
+        Text("Currently Viewing: " + state.selected_day),
+        Button("Change Selected Day", "select_day_form")
+    ]
+
+
+    for task in state.schedule:
+        if task.scheduled_day == state.selected_day:
+            page_content.append(
+                Text(task.scheduled_time + " - " + task.name)
+            )
+
+
+    page_content.append(Button("Home", "home"))
+
+
+    return Page(state, page_content)
+
+
+
+
+@route
+def select_day_form(state: State) -> Page:
+    """
+    Displays the form for choosing a schedule day.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: A form for selecting a weekday.
+    """
+    return Page(state, [
+        Heading("Choose a Day"),
+        SelectBox(
+            "new_day",
+            [
+                "Monday", "Tuesday", "Wednesday", "Thursday",
+                "Friday", "Saturday", "Sunday"
+            ],
+            state.selected_day
+        ),
+        Button("Save Selected Day", "select_day")
+    ])
+
+
+
+
+@route
+def select_day(state: State, new_day: str) -> Page:
+    """
+    Updates the day displayed on the weekly schedule.
+
+
+    Args:
+        state (State): The current application state.
+        new_day (str): The weekday selected by the student.
+
+
+    Returns:
+        Page: The weekly schedule for the newly selected day.
+    """
+    state.selected_day = new_day
+
+
+    return weekly_schedule(state)
+
+
+
+
+def test_select_day():
+    """
+    Tests changing the selected weekday.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    select_day(state_one, "Friday")
+    assert_equal(state_one.selected_day, "Friday")
+
+
+    state_two = initial_state()
+    select_day(state_two, "Wednesday")
+    assert_equal(state_two.selected_day, "Wednesday")
+
+
+    state_three = initial_state()
+    select_day(state_three, "Sunday")
+    assert_equal(state_three.selected_day, "Sunday")
+
+
+
+
+test_select_day()
+
+
+
+
+@route
+def focus_timer(state: State) -> Page:
+    """
+    Displays the study timer settings and current timer mode.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: The timer page with current study and break settings.
+    """
+    return Page(state, [
+        Heading("Focus Timer"),
+        Text("Study Duration: " + str(state.study_duration) + " minutes"),
+        Text("Break Duration: " + str(state.break_duration) + " minutes"),
+        Text("Current Mode: " + state.timer_mode),
+        Button("Change Timer Settings", "timer_settings"),
+        Button("Switch Timer Mode", "change_timer_mode"),
+        Button("Home", "home")
+    ])
+
+
+
+
+@route
+def timer_settings(state: State) -> Page:
+    """
+    Displays inputs for changing study and break durations.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: A form for entering new timer durations.
+    """
+    return Page(state, [
+        Heading("Timer Settings"),
+        Text("Study Duration in Minutes:"),
+        TextBox("new_study_duration", state.study_duration, "number"),
+        Text("Break Duration in Minutes:"),
+        TextBox("new_break_duration", state.break_duration, "number"),
+        Button("Save Timer Settings", "save_timer_settings")
+    ])
+
+
+
+
+@route
+def save_timer_settings(
+    state: State,
+    new_study_duration: int,
+    new_break_duration: int
+) -> Page:
+    """
+    Updates study and break durations after validation.
+
+
+    Args:
+        state (State): The current application state.
+        new_study_duration (int): The new study duration in minutes.
+        new_break_duration (int): The new break duration in minutes.
+
+
+    Returns:
+        Page: The timer page with updated settings.
+    """
+    if new_study_duration > 0 and new_break_duration > 0:
+        state.study_duration = new_study_duration
+        state.break_duration = new_break_duration
+
+
+    return focus_timer(state)
+
+
+
+
+def test_save_timer_settings():
+    """
+    Tests saving valid timer settings and rejecting invalid settings.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    save_timer_settings(state_one, 30, 10)
+    assert_equal(state_one.study_duration, 30)
+    assert_equal(state_one.break_duration, 10)
+
+
+    state_two = initial_state()
+    save_timer_settings(state_two, 0, 10)
+    assert_equal(state_two.study_duration, 25)
+    assert_equal(state_two.break_duration, 5)
+
+
+    state_three = initial_state()
+    save_timer_settings(state_three, 45, -5)
+    assert_equal(state_three.study_duration, 25)
+    assert_equal(state_three.break_duration, 5)
+
+
+
+
+test_save_timer_settings()
+
+
+
+
+@route
+def change_timer_mode(state: State) -> Page:
+    """
+    Switches the timer between study and break modes.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: The timer page showing the new mode.
+    """
+    if state.timer_mode == "study":
+        state.timer_mode = "break"
+    else:
+        state.timer_mode = "study"
+
+
+    return focus_timer(state)
+
+
+
+
+def test_change_timer_mode():
+    """
+    Tests switching between study and break modes.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    change_timer_mode(state_one)
+    assert_equal(state_one.timer_mode, "break")
+
+
+    state_two = initial_state()
+    state_two.timer_mode = "break"
+    change_timer_mode(state_two)
+    assert_equal(state_two.timer_mode, "study")
+
+
+    state_three = initial_state()
+    state_three.timer_mode = "other"
+    change_timer_mode(state_three)
+    assert_equal(state_three.timer_mode, "study")
+
+
+
+
+test_change_timer_mode()
+
+
+
+
+@route
+def life_planner(state: State) -> Page:
+    """
+    Displays personal chores and responsibilities.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: A page showing personal tasks and their completion status.
+    """
+    page_content = [
+        Heading("Life Planner"),
+        Text("Your Personal Responsibilities")
+    ]
+
+
+    for task in state.tasks:
+        if task.category == "Chore" or task.category == "Personal":
+            if task.completed:
+                status = "Completed"
+            else:
+                status = "Not Completed"
+
+
+            page_content.append(
+                Text(task.name + " - " + status)
+            )
+
+
+    page_content.append(Button("My Tasks", "my_tasks"))
+    page_content.append(Button("Home", "home"))
+
+
+    return Page(state, page_content)
+
+
+
+
+start_server(initial_state())
+
+
+
+
+What this version covers
+Assignment requirement
+Where it appears
+At least 7 routes
+14 routes
+At least 5 pages
+Home, Tasks, Schedule, Timer, Life Planner
+State with at least 4 fields
+6 fields
+List of dataclass instances
+tasks and schedule
+At least 4 State fields modified
+tasks, selected_day, study_duration, break_duration, timer_mode
+At least 3 inputs
+TextBox, SelectBox, CheckBox
+At least 3 meaningful if statements
+Priority, validation, completion, timer mode, and category checks
+Meaningful loop
+Loops through state.tasks and state.schedule
+Bakery unit tests
+Three examples for each tested logic function
+
+Important things to know
+The timer is not counting down yet. Your current code stores study and break durations and switches modes, but it does not implement an actual countdown. Drafter can support a timer feature, but that will require an additional implementation step.
+The schedule is not automatically generated yet. Tasks are initially marked "Not Scheduled", and nothing currently adds them to state.schedule.
+Your data is not guaranteed to persist after the application is restarted. Your project has no backend or database. You can investigate browser local storage as a later improvement.
+The tests run when the program starts. If a test fails, the program may stop before start_server() runs. Once your tests pass, the application should start normally.
+One other thing: the test functions use local variables so they do not create global variables. The application data itself remains in the Drafter State.
+My recommendation: First run this version in Thonny and check that all tests pass and the pages still load. Then build the automatic scheduler as a separate feature, after deciding what hours the student is available.
+
+
+Some errors arose during this test run. Here is what the program stated.
+
+
+
+The error is happening because Python does not recognize Heading:
+NameError: name 'Heading' is not defined
+Your test successfully reached add_task(), but add_task() calls my_tasks(state), and that function tries to create Heading("My Tasks"). The error is therefore in the page-display code, not in the task-adding logic.
+The fix is to replace every Heading with Header. The current Drafter library calls its heading component Header, not Heading.
+Drafter Documentation+1
+For example, change:
+Heading("My Tasks")
+to:
+Header("My Tasks")
+And change:
+Heading(task.name, 3)
+to:
+Header(task.name, 3)
+
+
+Great so it opens drafter and shows that my tests have run but why does it not show my program directly in drafter?
+The likely reason is that your first page is named home, but Drafter expects the starting page to be named index. The tests can all pass while the browser still has no starting route to display.
+Drafter Documentation+1
+Fix: Add an index() route
+Add this small function immediately above your existing home() function:
+@routedef index(state: State) -> Page:    """    Opens the home page when the application first starts.    Args:        state (State): The current application state.    Returns:        Page: The main Student Life Planner dashboard.    """    return home(state)
+Keep your existing home() function exactly as it is.
+
+
+from drafter import *
+from dataclasses import dataclass
+from bakery import assert_equal
+
+
+
+
+@dataclass
+class Task:
+    """Stores information about one academic or personal task."""
+
+
+    name: str
+    category: str
+    duration: int
+    deadline_day: str
+    priority: str
+    completed: bool
+    scheduled_day: str
+    scheduled_time: str
+
+
+
+
+@dataclass
+class State:
+    """Stores information shared across the Student Life Planner."""
+
+
+    tasks: list[Task]
+    schedule: list[Task]
+    selected_day: str
+    study_duration: int
+    break_duration: int
+    timer_mode: str
+
+
+
+
+def initial_state() -> State:
+    """
+    Creates the starting state for the application.
+
+
+    Args:
+        None
+
+
+    Returns:
+        State: The application state with default settings and empty lists.
+    """
+    return State(
+        tasks=[],
+        schedule=[],
+        selected_day="Monday",
+        study_duration=25,
+        break_duration=5,
+        timer_mode="study"
+    )
+
+
+
+
+def test_initial_state():
+    """
+    Tests that the application starts with the correct default values.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    assert_equal(initial_state(), State([], [], "Monday", 25, 5, "study"))
+    assert_equal(initial_state().tasks, [])
+    assert_equal(initial_state().schedule, [])
+
+
+
+
+test_initial_state()
+
+
+
+
+def calculate_priority(deadline_day: str, selected_day: str) -> str:
+    """
+    Assigns task priority based on how soon its deadline occurs.
+
+
+    Args:
+        deadline_day (str): The weekday when the task is due.
+        selected_day (str): The weekday currently selected by the student.
+
+
+    Returns:
+        str: The priority level, either High, Medium, or Low.
+    """
+    weekdays = (
+        "Monday", "Tuesday", "Wednesday", "Thursday",
+        "Friday", "Saturday", "Sunday"
+    )
+
+
+    if deadline_day not in weekdays or selected_day not in weekdays:
+        return "Medium"
+
+
+    days_until_deadline = (
+        weekdays.index(deadline_day) - weekdays.index(selected_day)
+    ) % 7
+
+
+    if days_until_deadline <= 1:
+        return "High"
+    elif days_until_deadline <= 3:
+        return "Medium"
+    else:
+        return "Low"
+
+
+
+
+def test_calculate_priority():
+    """
+    Tests priority results for different deadline distances.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    assert_equal(calculate_priority("Monday", "Monday"), "High")
+    assert_equal(calculate_priority("Wednesday", "Monday"), "Medium")
+    assert_equal(calculate_priority("Friday", "Monday"), "Low")
+
+
+
+
+test_calculate_priority()
+
+
+@route
+def index(state: State) -> Page:
+    """
+    Opens the home page when the application first starts.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: The main Student Life Planner dashboard.
+    """
+    return home(state)
+
+
+@route
+def home(state: State) -> Page:
+    """
+    Displays the main dashboard and navigation buttons.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: The dashboard with task totals and navigation buttons.
+    """
+    completed_count = 0
+
+
+    for task in state.tasks:
+        if task.completed:
+            completed_count += 1
+
+
+    return Page(state, [
+        Header("Student Life Planner"),
+        Text("Organize your schoolwork and personal responsibilities!"),
+        Text("Total Tasks: " + str(len(state.tasks))),
+        Text("Completed Tasks: " + str(completed_count)),
+        Button("My Tasks", "my_tasks"),
+        Button("Weekly Schedule", "weekly_schedule"),
+        Button("Focus Timer", "focus_timer"),
+        Button("Life Planner", "life_planner")
+    ])
+
+
+
+
+@route
+def my_tasks(state: State) -> Page:
+    """
+    Displays all tasks and provides completion and deletion buttons.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: A page showing tasks and their details.
+    """
+    page_content = [
+        Header("My Tasks"),
+        Button("Add a New Task", "new_task")
+    ]
+
+
+    if len(state.tasks) == 0:
+        page_content.append(Text("You have not added any tasks yet."))
+
+
+    for index, task in enumerate(state.tasks):
+        if task.completed:
+            status = "Completed"
+        else:
+            status = "Not Completed"
+
+
+        page_content.append(Header(task.name, 3))
+        page_content.append(Text("Category: " + task.category))
+        page_content.append(Text("Duration: " + str(task.duration) + " minutes"))
+        page_content.append(Text("Deadline: " + task.deadline_day))
+        page_content.append(Text("Priority: " + task.priority))
+        page_content.append(Text("Status: " + status))
+
+
+        page_content.append(
+            Button(
+                "Mark Complete",
+                "complete_task",
+                [Argument("task_index", index)]
+            )
+        )
+
+
+        page_content.append(
+            Button(
+                "Delete Task",
+                "delete_task",
+                [Argument("task_index", index)]
+            )
+        )
+
+
+    page_content.append(Button("Home", "home"))
+
+
+    return Page(state, page_content)
+
+
+
+
+@route
+def new_task(state: State) -> Page:
+    """
+    Displays the form used to create a new task.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: A form for entering a task's information.
+    """
+    return Page(state, [
+        Header("Add a New Task"),
+        Text("Task Name:"),
+        TextBox("task_name"),
+        Text("Estimated Duration in Minutes:"),
+        TextBox("duration", 30, "number"),
+        Text("Task Category:"),
+        SelectBox(
+            "category",
+            ["Academic", "Chore", "Personal"]
+        ),
+        Text("Deadline Day:"),
+        SelectBox(
+            "deadline_day",
+            [
+                "Monday", "Tuesday", "Wednesday", "Thursday",
+                "Friday", "Saturday", "Sunday"
+            ]
+        ),
+        CheckBox("is_completed", False),
+        Text("Check this box if the task is already completed."),
+        Button("Save Task", "add_task")
+    ])
+
+
+
+
+@route
+def add_task(
+    state: State,
+    task_name: str,
+    duration: int,
+    category: str,
+    deadline_day: str,
+    is_completed: bool
+) -> Page:
+    """
+    Validates the form and adds a new Task to State.
+
+
+    Args:
+        state (State): The current application state.
+        task_name (str): The name entered for the task.
+        duration (int): The estimated time needed in minutes.
+        category (str): The task category.
+        deadline_day (str): The weekday when the task is due.
+        is_completed (bool): Whether the task is already completed.
+
+
+    Returns:
+        Page: The task list or an error page if the input is invalid.
+    """
+    if task_name.strip() == "" or duration <= 0:
+        return Page(state, [
+            Header("Invalid Task"),
+            Text("Enter a task name and a duration greater than zero."),
+            Button("Return to Tasks", "my_tasks")
+        ])
+
+
+    priority = calculate_priority(
+        deadline_day,
+        state.selected_day
+    )
+
+
+    new_task = Task(
+        name=task_name.strip(),
+        category=category,
+        duration=duration,
+        deadline_day=deadline_day,
+        priority=priority,
+        completed=is_completed,
+        scheduled_day="Not Scheduled",
+        scheduled_time="Not Scheduled"
+    )
+
+
+    state.tasks.append(new_task)
+
+
+    return my_tasks(state)
+
+
+
+
+def test_add_task():
+    """
+    Tests adding valid tasks and rejecting invalid task information.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    add_task(state_one, "Biology Exam", 90, "Academic", "Monday", False)
+    assert_equal(len(state_one.tasks), 1)
+    assert_equal(state_one.tasks[0].priority, "High")
+
+
+    state_two = initial_state()
+    add_task(state_two, "   ", 30, "Personal", "Tuesday", False)
+    assert_equal(len(state_two.tasks), 0)
+
+
+    state_three = initial_state()
+    add_task(state_three, "Laundry", 0, "Chore", "Friday", False)
+    assert_equal(len(state_three.tasks), 0)
+
+
+
+
+test_add_task()
+
+
+
+
+@route
+def complete_task(state: State, task_index: int) -> Page:
+    """
+    Marks the selected task as completed.
+
+
+    Args:
+        state (State): The current application state.
+        task_index (int): The position of the task in the task list.
+
+
+    Returns:
+        Page: The updated task list.
+    """
+    if 0 <= task_index < len(state.tasks):
+        state.tasks[task_index].completed = True
+
+
+    return my_tasks(state)
+
+
+
+
+def test_complete_task():
+    """
+    Tests completing tasks and handling invalid task positions.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    state_one.tasks.append(
+        Task("History Essay", "Academic", 60, "Wednesday",
+             "Medium", False, "Not Scheduled", "Not Scheduled")
+    )
+    complete_task(state_one, 0)
+    assert_equal(state_one.tasks[0].completed, True)
+
+
+    state_two = initial_state()
+    state_two.tasks.append(
+        Task("Laundry", "Chore", 30, "Friday",
+             "Low", False, "Not Scheduled", "Not Scheduled")
+    )
+    complete_task(state_two, 1)
+    assert_equal(state_two.tasks[0].completed, False)
+
+
+    state_three = initial_state()
+    complete_task(state_three, 0)
+    assert_equal(state_three.tasks, [])
+
+
+
+
+test_complete_task()
+
+
+
+
+@route
+def delete_task(state: State, task_index: int) -> Page:
+    """
+    Removes the selected task from the task list.
+
+
+    Args:
+        state (State): The current application state.
+        task_index (int): The position of the task in the task list.
+
+
+    Returns:
+        Page: The updated task list.
+    """
+    if 0 <= task_index < len(state.tasks):
+        del state.tasks[task_index]
+
+
+    return my_tasks(state)
+
+
+
+
+def test_delete_task():
+    """
+    Tests deleting tasks and handling invalid task positions.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    state_one.tasks.append(
+        Task("Laundry", "Chore", 30, "Friday",
+             "Low", False, "Not Scheduled", "Not Scheduled")
+    )
+    delete_task(state_one, 0)
+    assert_equal(state_one.tasks, [])
+
+
+    state_two = initial_state()
+    state_two.tasks.append(
+        Task("Study", "Academic", 45, "Tuesday",
+             "High", False, "Not Scheduled", "Not Scheduled")
+    )
+    delete_task(state_two, 5)
+    assert_equal(len(state_two.tasks), 1)
+
+
+    state_three = initial_state()
+    delete_task(state_three, 0)
+    assert_equal(state_three.tasks, [])
+
+
+
+
+test_delete_task()
+
+
+
+
+@route
+def weekly_schedule(state: State) -> Page:
+    """
+    Displays tasks scheduled for the selected day.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: A page showing scheduled tasks for the selected day.
+    """
+    page_content = [
+        Header("Weekly Schedule"),
+        Text("Currently Viewing: " + state.selected_day),
+        Button("Change Selected Day", "select_day_form")
+    ]
+
+
+    for task in state.schedule:
+        if task.scheduled_day == state.selected_day:
+            page_content.append(
+                Text(task.scheduled_time + " - " + task.name)
+            )
+
+
+    page_content.append(Button("Home", "home"))
+
+
+    return Page(state, page_content)
+
+
+
+
+@route
+def select_day_form(state: State) -> Page:
+    """
+    Displays the form for choosing a schedule day.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: A form for selecting a weekday.
+    """
+    return Page(state, [
+        Header("Choose a Day"),
+        SelectBox(
+            "new_day",
+            [
+                "Monday", "Tuesday", "Wednesday", "Thursday",
+                "Friday", "Saturday", "Sunday"
+            ],
+            state.selected_day
+        ),
+        Button("Save Selected Day", "select_day")
+    ])
+
+
+
+
+@route
+def select_day(state: State, new_day: str) -> Page:
+    """
+    Updates the day displayed on the weekly schedule.
+
+
+    Args:
+        state (State): The current application state.
+        new_day (str): The weekday selected by the student.
+
+
+    Returns:
+        Page: The weekly schedule for the newly selected day.
+    """
+    state.selected_day = new_day
+
+
+    return weekly_schedule(state)
+
+
+
+
+def test_select_day():
+    """
+    Tests changing the selected weekday.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    select_day(state_one, "Friday")
+    assert_equal(state_one.selected_day, "Friday")
+
+
+    state_two = initial_state()
+    select_day(state_two, "Wednesday")
+    assert_equal(state_two.selected_day, "Wednesday")
+
+
+    state_three = initial_state()
+    select_day(state_three, "Sunday")
+    assert_equal(state_three.selected_day, "Sunday")
+
+
+
+
+test_select_day()
+
+
+
+
+@route
+def focus_timer(state: State) -> Page:
+    """
+    Displays the study timer settings and current timer mode.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: The timer page with current study and break settings.
+    """
+    return Page(state, [
+        Header("Focus Timer"),
+        Text("Study Duration: " + str(state.study_duration) + " minutes"),
+        Text("Break Duration: " + str(state.break_duration) + " minutes"),
+        Text("Current Mode: " + state.timer_mode),
+        Button("Change Timer Settings", "timer_settings"),
+        Button("Switch Timer Mode", "change_timer_mode"),
+        Button("Home", "home")
+    ])
+
+
+
+
+@route
+def timer_settings(state: State) -> Page:
+    """
+    Displays inputs for changing study and break durations.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: A form for entering new timer durations.
+    """
+    return Page(state, [
+        Header("Timer Settings"),
+        Text("Study Duration in Minutes:"),
+        TextBox("new_study_duration", state.study_duration, "number"),
+        Text("Break Duration in Minutes:"),
+        TextBox("new_break_duration", state.break_duration, "number"),
+        Button("Save Timer Settings", "save_timer_settings")
+    ])
+
+
+
+
+@route
+def save_timer_settings(
+    state: State,
+    new_study_duration: int,
+    new_break_duration: int
+) -> Page:
+    """
+    Updates study and break durations after validation.
+
+
+    Args:
+        state (State): The current application state.
+        new_study_duration (int): The new study duration in minutes.
+        new_break_duration (int): The new break duration in minutes.
+
+
+    Returns:
+        Page: The timer page with updated settings.
+    """
+    if new_study_duration > 0 and new_break_duration > 0:
+        state.study_duration = new_study_duration
+        state.break_duration = new_break_duration
+
+
+    return focus_timer(state)
+
+
+
+
+def test_save_timer_settings():
+    """
+    Tests saving valid timer settings and rejecting invalid settings.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    save_timer_settings(state_one, 30, 10)
+    assert_equal(state_one.study_duration, 30)
+    assert_equal(state_one.break_duration, 10)
+
+
+    state_two = initial_state()
+    save_timer_settings(state_two, 0, 10)
+    assert_equal(state_two.study_duration, 25)
+    assert_equal(state_two.break_duration, 5)
+
+
+    state_three = initial_state()
+    save_timer_settings(state_three, 45, -5)
+    assert_equal(state_three.study_duration, 25)
+    assert_equal(state_three.break_duration, 5)
+
+
+
+
+test_save_timer_settings()
+
+
+
+
+@route
+def change_timer_mode(state: State) -> Page:
+    """
+    Switches the timer between study and break modes.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: The timer page showing the new mode.
+    """
+    if state.timer_mode == "study":
+        state.timer_mode = "break"
+    else:
+        state.timer_mode = "study"
+
+
+    return focus_timer(state)
+
+
+
+
+def test_change_timer_mode():
+    """
+    Tests switching between study and break modes.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    change_timer_mode(state_one)
+    assert_equal(state_one.timer_mode, "break")
+
+
+    state_two = initial_state()
+    state_two.timer_mode = "break"
+    change_timer_mode(state_two)
+    assert_equal(state_two.timer_mode, "study")
+
+
+    state_three = initial_state()
+    state_three.timer_mode = "other"
+    change_timer_mode(state_three)
+    assert_equal(state_three.timer_mode, "study")
+
+
+
+
+test_change_timer_mode()
+
+
+
+
+@route
+def life_planner(state: State) -> Page:
+    """
+    Displays personal chores and responsibilities.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: A page showing personal tasks and their completion status.
+    """
+    page_content = [
+        Header("Life Planner"),
+        Text("Your Personal Responsibilities")
+    ]
+
+
+    for task in state.tasks:
+        if task.category == "Chore" or task.category == "Personal":
+            if task.completed:
+                status = "Completed"
+            else:
+                status = "Not Completed"
+
+
+            page_content.append(
+                Text(task.name + " - " + status)
+            )
+
+
+    page_content.append(Button("My Tasks", "my_tasks"))
+    page_content.append(Button("Home", "home"))
+
+
+    return Page(state, page_content)
+
+
+
+
+start_server(initial_state())
+
+
+
+
+Those errors have been corrected. Now what I need is for the tasks to be added to the schedule and for the life planner to create a list of the tasks that need to be accomplished blocked out based on what day of the week they are due. I need the timer to be able to work properly with a correct countdown. 
+
+
+Replace your existing delete_task() with: 
+@route
+def delete_task(state: State, task_index: int) -> Page:
+    """
+    Removes the selected task from the task and schedule lists.
+
+
+    Args:
+        state (State): The current application state.
+        task_index (int): The position of the task to remove.
+
+
+    Returns:
+        Page: The updated task list.
+    """
+    if 0 <= task_index < len(state.tasks):
+        task_to_delete = state.tasks[task_index]
+        del state.tasks[task_index]
+
+
+        state.schedule = [
+            task for task in state.schedule
+            if task is not task_to_delete
+        ]
+
+
+    return my_tasks(state)
+
+
+
+
+def test_delete_task():
+    """
+    Tests deleting tasks from both lists.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    task = Task(
+        "Laundry", "Chore", 30, "Friday", "Low",
+        False, "Friday", "Due day"
+    )
+    state_one.tasks.append(task)
+    state_one.schedule.append(task)
+    delete_task(state_one, 0)
+    assert_equal(len(state_one.tasks), 0)
+    assert_equal(len(state_one.schedule), 0)
+
+
+    state_two = initial_state()
+    task = Task(
+        "Study", "Academic", 45, "Tuesday", "High",
+        False, "Tuesday", "Due day"
+    )
+    state_two.tasks.append(task)
+    state_two.schedule.append(task)
+    delete_task(state_two, 5)
+    assert_equal(len(state_two.tasks), 1)
+    assert_equal(len(state_two.schedule), 1)
+
+
+    state_three = initial_state()
+    delete_task(state_three, 0)
+    assert_equal(len(state_three.tasks), 0)
+    assert_equal(len(state_three.schedule), 0)
+
+
+
+
+test_delete_task()
+
+
+Replace your existing weekly_schedule() with: 
+@route
+def weekly_schedule(state: State) -> Page:
+    """
+    Displays scheduled tasks grouped by their due day.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: The weekly schedule organized by weekday.
+    """
+    weekdays = [
+        "Monday", "Tuesday", "Wednesday", "Thursday",
+        "Friday", "Saturday", "Sunday"
+    ]
+
+
+    page_content = [
+        Header("Weekly Schedule"),
+        Text("Tasks are organized by their deadline."),
+        Button("Change Selected Day", "select_day_form")
+    ]
+
+
+    for day in weekdays:
+        page_content.append(Header(day, 3))
+
+
+        found_task = False
+
+
+        for task in state.schedule:
+            if task.scheduled_day == day:
+                found_task = True
+
+
+                if task.completed:
+                    status = "Completed"
+                else:
+                    status = "Needs to be done"
+
+
+                page_content.append(
+                    Text(
+                        task.name + " | " +
+                        str(task.duration) + " minutes | " +
+                        task.priority + " Priority | " +
+                        status
+                    )
+                )
+
+
+        if not found_task:
+            page_content.append(Text("No tasks scheduled."))
+
+
+    page_content.append(Button("Home", "home"))
+
+
+    return Page(state, page_content)
+
+
+Replace your existing life_planner() with this version: 
+
+
+@route
+def life_planner(state: State) -> Page:
+    """
+    Displays unfinished responsibilities grouped by their due day.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: A weekday list of unfinished tasks and responsibilities.
+    """
+    weekdays = [
+        "Monday", "Tuesday", "Wednesday", "Thursday",
+        "Friday", "Saturday", "Sunday"
+    ]
+
+
+    page_content = [
+        Header("Life Planner"),
+        Text("Your Unfinished Responsibilities")
+    ]
+
+
+    for day in weekdays:
+        page_content.append(Header(day, 3))
+
+
+        found_task = False
+
+
+        for task in state.tasks:
+            if task.deadline_day == day and not task.completed:
+                found_task = True
+
+
+                page_content.append(
+                    Text(
+                        task.name + " - " +
+                        task.category + " - " +
+                        str(task.duration) + " minutes"
+                    )
+                )
+
+
+                page_content.append(
+                    Text("Priority: " + task.priority)
+                )
+
+
+        if not found_task:
+            page_content.append(Text("Nothing due this day."))
+
+
+    page_content.append(Button("My Tasks", "my_tasks"))
+    page_content.append(Button("Home", "home"))
+
+
+    return Page(state, page_content)
+
+
+
+
+Replace your existing focus_timer() with: 
+@route
+def focus_timer(state: State) -> Page:
+    """
+    Displays the study or break countdown timer.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: The timer page with the active countdown.
+    """
+    if state.timer_mode == "study":
+        current_duration = state.study_duration
+        next_mode = "break"
+    else:
+        current_duration = state.break_duration
+        next_mode = "study"
+
+
+    return Page(state, [
+        Header("Focus Timer"),
+        Header("Current Mode: " + state.timer_mode),
+        Text("Study Duration: " + str(state.study_duration) + " minutes"),
+        Text("Break Duration: " + str(state.break_duration) + " minutes"),
+        Text("The timer will automatically switch modes when it finishes."),
+        Timer(
+            current_duration * 60 * 1000,
+            "timer_finished",
+            controls=True
+        ),
+        Button("Switch Timer Mode", "change_timer_mode"),
+        Button("Change Timer Settings", "timer_settings"),
+        Button("Home", "home")
+    ])
+
+
+Now add this new route directly underneath focus_timer(): 
+@route
+def timer_finished(state: State) -> Page:
+    """
+    Switches the timer mode when a countdown finishes.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: The timer page with the next countdown started.
+    """
+    if state.timer_mode == "study":
+        state.timer_mode = "break"
+    else:
+        state.timer_mode = "study"
+
+
+    return focus_timer(state)
+
+
+
+
+def test_timer_finished():
+    """
+    Tests switching timer modes after a countdown finishes.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    timer_finished(state_one)
+    assert_equal(state_one.timer_mode, "break")
+
+
+    state_two = initial_state()
+    state_two.timer_mode = "break"
+    timer_finished(state_two)
+    assert_equal(state_two.timer_mode, "study")
+
+
+    state_three = initial_state()
+    state_three.timer_mode = "study"
+    timer_finished(state_three)
+    assert_equal(state_three.timer_mode, "break")
+
+
+
+
+test_timer_finished()
+
+
+Corrected…
+from drafter import *
+from dataclasses import dataclass
+from bakery import assert_equal
+
+
+
+
+@dataclass
+class Task:
+    """Stores information about one academic or personal task."""
+
+
+    name: str
+    category: str
+    duration: int
+    deadline_day: str
+    priority: str
+    completed: bool
+    scheduled_day: str
+    scheduled_time: str
+
+
+
+
+@dataclass
+class State:
+    """Stores information shared across the Student Life Planner."""
+
+
+    tasks: list[Task]
+    schedule: list[Task]
+    selected_day: str
+    study_duration: int
+    break_duration: int
+    timer_mode: str
+
+
+
+
+def initial_state() -> State:
+    """
+    Creates the starting state for the application.
+
+
+    Args:
+        None
+
+
+    Returns:
+        State: The application state with default settings and empty lists.
+    """
+    return State(
+        tasks=[],
+        schedule=[],
+        selected_day="Monday",
+        study_duration=25,
+        break_duration=5,
+        timer_mode="study"
+    )
+
+
+
+
+def test_initial_state():
+    """
+    Tests that the application starts with the correct default values.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    assert_equal(initial_state(), State([], [], "Monday", 25, 5, "study"))
+    assert_equal(initial_state().tasks, [])
+    assert_equal(initial_state().schedule, [])
+
+
+
+
+test_initial_state()
+
+
+
+
+def calculate_priority(deadline_day: str, selected_day: str) -> str:
+    """
+    Assigns task priority based on how soon its deadline occurs.
+
+
+    Args:
+        deadline_day (str): The weekday when the task is due.
+        selected_day (str): The weekday currently selected by the student.
+
+
+    Returns:
+        str: The priority level, either High, Medium, or Low.
+    """
+    weekdays = (
+        "Monday", "Tuesday", "Wednesday", "Thursday",
+        "Friday", "Saturday", "Sunday"
+    )
+
+
+    if deadline_day not in weekdays or selected_day not in weekdays:
+        return "Medium"
+
+
+    days_until_deadline = (
+        weekdays.index(deadline_day) - weekdays.index(selected_day)
+    ) % 7
+
+
+    if days_until_deadline <= 1:
+        return "High"
+    elif days_until_deadline <= 3:
+        return "Medium"
+    else:
+        return "Low"
+
+
+
+
+def test_calculate_priority():
+    """
+    Tests priority results for different deadline distances.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    assert_equal(calculate_priority("Monday", "Monday"), "High")
+    assert_equal(calculate_priority("Wednesday", "Monday"), "Medium")
+    assert_equal(calculate_priority("Friday", "Monday"), "Low")
+
+
+
+
+test_calculate_priority()
+
+
+
+
+@route
+def index(state: State) -> Page:
+    """
+    Opens the home page when the application first starts.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: The main Student Life Planner dashboard.
+    """
+    return home(state)
+
+
+
+
+@route
+def home(state: State) -> Page:
+    """
+    Displays the main dashboard and navigation buttons.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: The dashboard with task totals and navigation buttons.
+    """
+    completed_count = 0
+
+
+    for task in state.tasks:
+        if task.completed:
+            completed_count += 1
+
+
+    return Page(state, [
+        Header("Student Life Planner"),
+        Text("Organize your schoolwork and personal responsibilities!"),
+        Text("Total Tasks: " + str(len(state.tasks))),
+        Text("Completed Tasks: " + str(completed_count)),
+        Button("My Tasks", "my_tasks"),
+        Button("Weekly Schedule", "weekly_schedule"),
+        Button("Focus Timer", "focus_timer"),
+        Button("Life Planner", "life_planner")
+    ])
+
+
+
+
+@route
+def my_tasks(state: State) -> Page:
+    """
+    Displays all tasks and provides completion and deletion buttons.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: A page showing tasks and their details.
+    """
+    page_content = [
+        Header("My Tasks"),
+        Button("Add a New Task", "new_task")
+    ]
+
+
+    if len(state.tasks) == 0:
+        page_content.append(Text("You have not added any tasks yet."))
+
+
+    for index, task in enumerate(state.tasks):
+        if task.completed:
+            status = "Completed"
+        else:
+            status = "Not Completed"
+
+
+        page_content.append(Header(task.name, 3))
+        page_content.append(Text("Category: " + task.category))
+        page_content.append(Text("Duration: " + str(task.duration) + " minutes"))
+        page_content.append(Text("Deadline: " + task.deadline_day))
+        page_content.append(Text("Priority: " + task.priority))
+        page_content.append(Text("Status: " + status))
+
+
+        page_content.append(
+            Button(
+                "Mark Complete",
+                "complete_task",
+                [Argument("task_index", index)]
+            )
+        )
+
+
+        page_content.append(
+            Button(
+                "Delete Task",
+                "delete_task",
+                [Argument("task_index", index)]
+            )
+        )
+
+
+    page_content.append(Button("Home", "home"))
+
+
+    return Page(state, page_content)
+
+
+
+
+@route
+def new_task(state: State) -> Page:
+    """
+    Displays the form used to create a new task.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: A form for entering a task's information.
+    """
+    return Page(state, [
+        Header("Add a New Task"),
+        Text("Task Name:"),
+        TextBox("task_name"),
+        Text("Estimated Duration in Minutes:"),
+        TextBox("duration", 30, "number"),
+        Text("Task Category:"),
+        SelectBox(
+            "category",
+            ["Academic", "Chore", "Personal"]
+        ),
+        Text("Deadline Day:"),
+        SelectBox(
+            "deadline_day",
+            [
+                "Monday", "Tuesday", "Wednesday", "Thursday",
+                "Friday", "Saturday", "Sunday"
+            ]
+        ),
+        CheckBox("is_completed", False),
+        Text("Check this box if the task is already completed."),
+        Button("Save Task", "add_task")
+    ])
+
+
+
+
+@route
+def add_task(
+    state: State,
+    task_name: str,
+    duration: int,
+    category: str,
+    deadline_day: str,
+    is_completed: bool
+) -> Page:
+    """
+    Validates the form and adds a new Task to State.
+
+
+    Args:
+        state (State): The current application state.
+        task_name (str): The name entered for the task.
+        duration (int): The estimated time needed in minutes.
+        category (str): The task category.
+        deadline_day (str): The weekday when the task is due.
+        is_completed (bool): Whether the task is already completed.
+
+
+    Returns:
+        Page: The task list or an error page if the input is invalid.
+    """
+    if task_name.strip() == "" or duration <= 0:
+        return Page(state, [
+            Header("Invalid Task"),
+            Text("Enter a task name and a duration greater than zero."),
+            Button("Return to Tasks", "my_tasks")
+        ])
+
+
+    priority = calculate_priority(
+        deadline_day,
+        state.selected_day
+    )
+
+
+    if category == "Personal" or category == "Chore":
+        sched_day = deadline_day
+        sched_time = "Due day"
+    else:
+        sched_day = "Not Scheduled"
+        sched_time = "Not Scheduled"
+
+
+    new_task = Task(
+        name=task_name.strip(),
+        category=category,
+        duration=duration,
+        deadline_day=deadline_day,
+        priority=priority,
+        completed=is_completed,
+        scheduled_day=sched_day,
+        scheduled_time=sched_time
+    )
+
+
+    state.tasks.append(new_task)
+
+
+    if category == "Personal" or category == "Chore":
+        state.schedule.append(new_task)
+
+
+    return my_tasks(state)
+
+
+
+
+def test_add_task():
+    """
+    Tests adding valid tasks and rejecting invalid task information.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    add_task(state_one, "Biology Exam", 90, "Academic", "Monday", False)
+    assert_equal(len(state_one.tasks), 1)
+    assert_equal(state_one.tasks[0].priority, "High")
+
+
+    state_two = initial_state()
+    add_task(state_two, "   ", 30, "Personal", "Tuesday", False)
+    assert_equal(len(state_two.tasks), 0)
+
+
+    state_three = initial_state()
+    add_task(state_three, "Laundry", 0, "Chore", "Friday", False)
+    assert_equal(len(state_three.tasks), 0)
+
+
+
+
+test_add_task()
+
+
+
+
+@route
+def complete_task(state: State, task_index: int) -> Page:
+    """
+    Marks the selected task as completed.
+
+
+    Args:
+        state (State): The current application state.
+        task_index (int): The position of the task in the task list.
+
+
+    Returns:
+        Page: The updated task list.
+    """
+    if 0 <= task_index < len(state.tasks):
+        state.tasks[task_index].completed = True
+
+
+    return my_tasks(state)
+
+
+
+
+def test_complete_task():
+    """
+    Tests completing tasks and handling invalid task positions.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    state_one.tasks.append(
+        Task("History Essay", "Academic", 60, "Wednesday",
+             "Medium", False, "Not Scheduled", "Not Scheduled")
+    )
+    complete_task(state_one, 0)
+    assert_equal(state_one.tasks[0].completed, True)
+
+
+    state_two = initial_state()
+    state_two.tasks.append(
+        Task("Laundry", "Chore", 30, "Friday",
+             "Low", False, "Not Scheduled", "Not Scheduled")
+    )
+    complete_task(state_two, 1)
+    assert_equal(state_two.tasks[0].completed, False)
+
+
+    state_three = initial_state()
+    complete_task(state_three, 0)
+    assert_equal(state_three.tasks, [])
+
+
+
+
+test_complete_task()
+
+
+
+
+@route
+def delete_task(state: State, task_index: int) -> Page:
+    """
+    Removes the selected task from the task and schedule lists.
+
+
+    Args:
+        state (State): The current application state.
+        task_index (int): The position of the task to remove.
+
+
+    Returns:
+        Page: The updated task list.
+    """
+    if 0 <= task_index < len(state.tasks):
+        task_to_delete = state.tasks[task_index]
+        del state.tasks[task_index]
+
+
+        state.schedule = [
+            task for task in state.schedule
+            if task is not task_to_delete
+        ]
+
+
+    return my_tasks(state)
+
+
+
+
+def test_delete_task():
+    """
+    Tests deleting tasks from both lists.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    task = Task(
+        "Laundry", "Chore", 30, "Friday", "Low",
+        False, "Friday", "Due day"
+    )
+    state_one.tasks.append(task)
+    state_one.schedule.append(task)
+    delete_task(state_one, 0)
+    assert_equal(len(state_one.tasks), 0)
+    assert_equal(len(state_one.schedule), 0)
+
+
+    state_two = initial_state()
+    task = Task(
+        "Study", "Academic", 45, "Tuesday", "High",
+        False, "Tuesday", "Due day"
+    )
+    state_two.tasks.append(task)
+    state_two.schedule.append(task)
+    delete_task(state_two, 5)
+    assert_equal(len(state_two.tasks), 1)
+    assert_equal(len(state_two.schedule), 1)
+
+
+    state_three = initial_state()
+    delete_task(state_three, 0)
+    assert_equal(len(state_three.tasks), 0)
+    assert_equal(len(state_three.schedule), 0)
+
+
+
+
+test_delete_task()
+
+
+
+
+@route
+def weekly_schedule(state: State) -> Page:
+    """
+    Displays personal and chore tasks scheduled for the selected day.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: The schedule filtered for the currently selected weekday.
+    """
+    page_content = [
+        Header("Weekly Schedule"),
+        Header("Selected Day: " + state.selected_day, 3),
+        Text("Showing Personal and Chore tasks due on " + state.selected_day + "."),
+        Button("Change Selected Day", "select_day_form")
+    ]
+
+
+    found_task = False
+
+
+    for task in state.schedule:
+        if task.scheduled_day == state.selected_day and (task.category == "Personal" or task.category == "Chore"):
+            found_task = True
+
+
+            if task.completed:
+                status = "Completed"
+            else:
+                status = "Needs to be done"
+
+
+            page_content.append(
+                Text(
+                    task.name + " (" + task.category + ") | " +
+                    str(task.duration) + " minutes | " +
+                    task.priority + " Priority | " +
+                    status
+                )
+            )
+
+
+    if not found_task:
+        page_content.append(Text("No personal or chore tasks scheduled for " + state.selected_day + "."))
+
+
+    page_content.append(Button("Home", "home"))
+
+
+    return Page(state, page_content)
+
+
+
+
+@route
+def select_day_form(state: State) -> Page:
+    """
+    Displays the form for choosing a schedule day.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: A form for selecting a weekday.
+    """
+    return Page(state, [
+        Header("Choose a Day"),
+        SelectBox(
+            "new_day",
+            [
+                "Monday", "Tuesday", "Wednesday", "Thursday",
+                "Friday", "Saturday", "Sunday"
+            ],
+            state.selected_day
+        ),
+        Button("Save Selected Day", "select_day")
+    ])
+
+
+
+
+@route
+def select_day(state: State, new_day: str) -> Page:
+    """
+    Updates the day displayed on the weekly schedule.
+
+
+    Args:
+        state (State): The current application state.
+        new_day (str): The weekday selected by the student.
+
+
+    Returns:
+        Page: The weekly schedule for the newly selected day.
+    """
+    state.selected_day = new_day
+
+
+    return weekly_schedule(state)
+
+
+
+
+def test_select_day():
+    """
+    Tests changing the selected weekday.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    select_day(state_one, "Friday")
+    assert_equal(state_one.selected_day, "Friday")
+
+
+    state_two = initial_state()
+    select_day(state_two, "Wednesday")
+    assert_equal(state_two.selected_day, "Wednesday")
+
+
+    state_three = initial_state()
+    select_day(state_three, "Sunday")
+    assert_equal(state_three.selected_day, "Sunday")
+
+
+
+
+test_select_day()
+
+
+
+
+@route
+def focus_timer(state: State) -> Page:
+    """
+    Displays the study or break countdown timer.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: The timer page with the active countdown.
+    """
+    if state.timer_mode == "study":
+        current_duration = state.study_duration
+    else:
+        current_duration = state.break_duration
+
+
+    return Page(state, [
+        Header("Focus Timer"),
+        Header("Current Mode: " + state.timer_mode),
+        Text("Study Duration: " + str(state.study_duration) + " minutes"),
+        Text("Break Duration: " + str(state.break_duration) + " minutes"),
+        Text("The timer will automatically switch modes when it finishes."),
+        Timer(
+            current_duration * 60 * 1000,
+            "timer_finished",
+            controls=True
+        ),
+        Button("Switch Timer Mode", "change_timer_mode"),
+        Button("Change Timer Settings", "timer_settings"),
+        Button("Home", "home")
+    ])
+
+
+
+
+@route
+def timer_finished(state: State) -> Page:
+    """
+    Switches the timer mode when a countdown finishes.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: The timer page with the next countdown started.
+    """
+    if state.timer_mode == "study":
+        state.timer_mode = "break"
+    else:
+        state.timer_mode = "study"
+
+
+    return focus_timer(state)
+
+
+
+
+def test_timer_finished():
+    """
+    Tests switching timer modes after a countdown finishes.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    timer_finished(state_one)
+    assert_equal(state_one.timer_mode, "break")
+
+
+    state_two = initial_state()
+    state_two.timer_mode = "break"
+    timer_finished(state_two)
+    assert_equal(state_two.timer_mode, "study")
+
+
+    state_three = initial_state()
+    state_three.timer_mode = "study"
+    timer_finished(state_three)
+    assert_equal(state_three.timer_mode, "break")
+
+
+
+
+test_timer_finished()
+
+
+
+
+@route
+def timer_settings(state: State) -> Page:
+    """
+    Displays inputs for changing study and break durations.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: A form for entering new timer durations.
+    """
+    return Page(state, [
+        Header("Timer Settings"),
+        Text("Study Duration in Minutes:"),
+        TextBox("new_study_duration", state.study_duration, "number"),
+        Text("Break Duration in Minutes:"),
+        TextBox("new_break_duration", state.break_duration, "number"),
+        Button("Save Timer Settings", "save_timer_settings")
+    ])
+
+
+
+
+@route
+def save_timer_settings(
+    state: State,
+    new_study_duration: int,
+    new_break_duration: int
+) -> Page:
+    """
+    Updates study and break durations after validation.
+
+
+    Args:
+        state (State): The current application state.
+        new_study_duration (int): The new study duration in minutes.
+        new_break_duration (int): The new break duration in minutes.
+
+
+    Returns:
+        Page: The timer page with updated settings.
+    """
+    if new_study_duration > 0 and new_break_duration > 0:
+        state.study_duration = new_study_duration
+        state.break_duration = new_break_duration
+
+
+    return focus_timer(state)
+
+
+
+
+def test_save_timer_settings():
+    """
+    Tests saving valid timer settings and rejecting invalid settings.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    save_timer_settings(state_one, 30, 10)
+    assert_equal(state_one.study_duration, 30)
+    assert_equal(state_one.break_duration, 10)
+
+
+    state_two = initial_state()
+    save_timer_settings(state_two, 0, 10)
+    assert_equal(state_two.study_duration, 25)
+    assert_equal(state_two.break_duration, 5)
+
+
+    state_three = initial_state()
+    save_timer_settings(state_three, 45, -5)
+    assert_equal(state_three.study_duration, 25)
+    assert_equal(state_three.break_duration, 5)
+
+
+
+
+test_save_timer_settings()
+
+
+
+
+@route
+def change_timer_mode(state: State) -> Page:
+    """
+    Switches the timer between study and break modes.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: The timer page showing the new mode.
+    """
+    if state.timer_mode == "study":
+        state.timer_mode = "break"
+    else:
+        state.timer_mode = "study"
+
+
+    return focus_timer(state)
+
+
+
+
+def test_change_timer_mode():
+    """
+    Tests switching between study and break modes.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    change_timer_mode(state_one)
+    assert_equal(state_one.timer_mode, "break")
+
+
+    state_two = initial_state()
+    state_two.timer_mode = "break"
+    change_timer_mode(state_two)
+    assert_equal(state_two.timer_mode, "study")
+
+
+    state_three = initial_state()
+    state_three.timer_mode = "other"
+    change_timer_mode(state_three)
+    assert_equal(state_three.timer_mode, "study")
+
+
+
+
+test_change_timer_mode()
+
+
+
+
+@route
+def life_planner(state: State) -> Page:
+    """
+    Displays unfinished responsibilities grouped by their due day.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: A weekday list of unfinished tasks and responsibilities.
+    """
+    weekdays = [
+        "Monday", "Tuesday", "Wednesday", "Thursday",
+        "Friday", "Saturday", "Sunday"
+    ]
+
+
+    page_content = [
+        Header("Life Planner"),
+        Text("Your Unfinished Responsibilities")
+    ]
+
+
+    for day in weekdays:
+        page_content.append(Header(day, 3))
+
+
+        found_task = False
+
+
+        for task in state.tasks:
+            if task.deadline_day == day and not task.completed:
+                found_task = True
+
+
+                page_content.append(
+                    Text(
+                        task.name + " - " +
+                        task.category + " - " +
+                        str(task.duration) + " minutes"
+                    )
+                )
+
+
+                page_content.append(
+                    Text("Priority: " + task.priority)
+                )
+
+
+        if not found_task:
+            page_content.append(Text("Nothing due this day."))
+
+
+    page_content.append(Button("My Tasks", "my_tasks"))
+    page_content.append(Button("Home", "home"))
+
+
+    return Page(state, page_content)
+
+
+
+
+start_server(initial_state())
+I am a computer science student that needs help with my final project. I will give you the code shortly. I need a bigger display for the clock, more color especially for the priorities list. There needs to be a way for the user to edit their tasks. Take out the chore option on task assignments. I want bigger displays, more color...emojis can be included appropriately. Brighten the set-up of the whole display. Make it interesting and color code the days and make it look relaxing by throwing shades of light green in there. Yellow for the study display and green for the break display.
+Absolutely! I have received your Student Life Planner code, and I like the direction you're taking this. Let's make the final project feel like a polished, welcoming productivity application rather than a basic school assignment.
+I want to preserve the functionality you've already built while giving the entire application a visual upgrade.
+1. New visual theme
+I'm envisioning a fresh, colorful, nature-inspired design.
+LifeScape | Devpost
+Overall dashboard
+Soft sage green, pale mint, cream backgrounds, and brighter accents.
+MochiThings: Study Habit A5 Study Planner
+Study timer
+Yellow and warm golden tones to encourage focus and productivity.
+Green Massage Room
+Break timer
+Light green shades to create a relaxing, refreshing atmosphere.
+2. Changes I want to make to your existing code
+Feature
+Planned improvement
+Home page
+Larger headings, colorful navigation, improved spacing
+Clock/timer
+Much larger countdown display
+Priority list
+Color-coded High, Medium, and Low priorities
+Task assignments
+Add an Edit Task option
+Task categories
+Remove Chore completely
+Weekly schedule
+Give each weekday its own color
+Life Planner
+More visually distinct daily sections
+Study display
+Yellow color theme
+Break display
+Green color theme
+
+3. Priority color scheme
+I suggest the following:
+🔴 High Priority
+Urgent
+Tasks approaching their deadlines.
+🟡 Medium Priority
+Upcoming
+Tasks that need attention soon.
+🟢 Low Priority
+Flexible
+Tasks with more time available.
+I want the priorities to be editable as well. Then yes let's move forward with these changes in a new code.
+Absolutely! We'll make priority levels editable, too. I think that's an important addition because a student should be able to decide which assignments need the most attention, even if their deadlines are further away.
+For the new version, I'll use this approach:
+New tasks: Automatically receive a suggested priority based on their deadline.
+Editing tasks: The user can manually change High, Medium, or Low priority.
+Editing deadlines: The user can update a deadline without losing the ability to choose their own priority.
+Schedule updates: Changes to task details will carry through to the weekly schedule and Life Planner.
+I'll also preserve your existing Drafter structure and Bakery testing approach.
+from drafter import *
+from dataclasses import dataclass
+from bakery import assert_equal
+
+
+
+
+# ---------------------------------------------------------
+# WEBSITE APPEARANCE
+# ---------------------------------------------------------
+
+
+set_website_style("sakura")
+set_website_title("Student Life Planner")
+
+
+add_website_css("""
+body {
+    background: #f3f8f1;
+    color: #304238;
+    font-family: Arial, sans-serif;
+}
+h1, h2, h3 {
+    color: #355b45;
+}
+button {
+    background-color: #83ad8d !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 12px !important;
+    padding: 10px 17px !important;
+    margin: 5px 5px 5px 0 !important;
+    font-size: 16px !important;
+}
+button:hover {
+    background-color: #648e70 !important;
+}
+input, select {
+    border: 2px solid #c5d9c5 !important;
+    border-radius: 9px !important;
+    padding: 9px !important;
+    margin: 5px 0 12px 0 !important;
+}
+.planner-card {
+    background: #ffffff;
+    border: 1px solid #dce9dc;
+    border-radius: 16px;
+    padding: 18px;
+    margin: 12px 0;
+    box-shadow: 0 3px 10px rgba(55, 90, 65, 0.08);
+}
+.priority-high {
+    background: #ffe1df;
+    border-left: 8px solid #df6863;
+    border-radius: 12px;
+    padding: 13px;
+    margin: 10px 0;
+}
+.priority-medium {
+    background: #fff2c9;
+    border-left: 8px solid #e5b84d;
+    border-radius: 12px;
+    padding: 13px;
+    margin: 10px 0;
+}
+.priority-low {
+    background: #dff1df;
+    border-left: 8px solid #70a879;
+    border-radius: 12px;
+    padding: 13px;
+    margin: 10px 0;
+}
+.day-monday { background: #e7f2e7; }
+.day-tuesday { background: #e5f1ed; }
+.day-wednesday { background: #edf3df; }
+.day-thursday { background: #e2f0e5; }
+.day-friday { background: #e9f3e9; }
+.day-saturday { background: #e5f0e8; }
+.day-sunday { background: #edf4e9; }
+.day-card {
+    border-radius: 14px;
+    padding: 14px;
+    margin: 10px 0;
+}
+.study-timer {
+    background: #fff4bd;
+    color: #735b16;
+    border: 3px solid #efd36c;
+    border-radius: 22px;
+    padding: 22px;
+    text-align: center;
+}
+.break-timer {
+    background: #dff3df;
+    color: #356743;
+    border: 3px solid #9ac99e;
+    border-radius: 22px;
+    padding: 22px;
+    text-align: center;
+}
+.timer-number {
+    font-size: 58px;
+    font-weight: bold;
+    text-align: center;
+}
+.small-note {
+    color: #617568;
+    font-size: 14px;
+}
+""")
+
+
+
+
+# ---------------------------------------------------------
+# DATA STRUCTURES
+# ---------------------------------------------------------
+
+
+@dataclass
+class Task:
+    """Stores the information for one academic or personal task.
+
+
+    Args:
+        name (str): The task's name.
+        category (str): The task category.
+        duration (int): The estimated task duration in minutes.
+        deadline_day (str): The weekday when the task is due.
+        priority (str): The task's priority level.
+        completed (bool): Whether the task has been completed.
+        scheduled_day (str): The weekday when the task appears in the schedule.
+        scheduled_time (str): A description of the scheduled time.
+    """
+    name: str
+    category: str
+    duration: int
+    deadline_day: str
+    priority: str
+    completed: bool
+    scheduled_day: str
+    scheduled_time: str
+
+
+
+
+@dataclass
+class State:
+    """Stores information shared throughout the Student Life Planner.
+
+
+    Args:
+        tasks (list[Task]): All tasks entered by the student.
+        schedule (list[Task]): Tasks displayed in the weekly schedule.
+        selected_day (str): The weekday currently selected.
+        study_duration (int): Study timer length in minutes.
+        break_duration (int): Break timer length in minutes.
+        timer_mode (str): The current timer mode.
+    """
+    tasks: list[Task]
+    schedule: list[Task]
+    selected_day: str
+    study_duration: int
+    break_duration: int
+    timer_mode: str
+
+
+
+
+def initial_state() -> State:
+    """Creates the starting state for the application.
+
+
+    Args:
+        None
+
+
+    Returns:
+        State: The application state with default settings and empty task lists.
+    """
+    return State([], [], "Monday", 25, 5, "study")
+
+
+
+
+def test_initial_state():
+    """Tests the default application state.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    assert_equal(initial_state(), State([], [], "Monday", 25, 5, "study"))
+    assert_equal(initial_state().tasks, [])
+    assert_equal(initial_state().timer_mode, "study")
+
+
+
+
+test_initial_state()
+
+
+
+
+# ---------------------------------------------------------
+# TASK HELPERS
+# ---------------------------------------------------------
+
+
+def calculate_priority(deadline_day: str, selected_day: str) -> str:
+    """Suggests a priority based on how soon a deadline occurs.
+
+
+    Args:
+        deadline_day (str): The weekday when the task is due.
+        selected_day (str): The weekday used as the starting point.
+
+
+    Returns:
+        str: High, Medium, or Low.
+    """
+    weekdays = [
+        "Monday", "Tuesday", "Wednesday", "Thursday",
+        "Friday", "Saturday", "Sunday"
+    ]
+
+
+    if deadline_day not in weekdays or selected_day not in weekdays:
+        return "Medium"
+
+
+    days_until_deadline = (
+        weekdays.index(deadline_day) - weekdays.index(selected_day)
+    ) % 7
+
+
+    if days_until_deadline <= 1:
+        return "High"
+    elif days_until_deadline <= 3:
+        return "Medium"
+    else:
+        return "Low"
+
+
+
+
+def test_calculate_priority():
+    """Tests priority suggestions for different deadline distances.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    assert_equal(calculate_priority("Monday", "Monday"), "High")
+    assert_equal(calculate_priority("Wednesday", "Monday"), "Medium")
+    assert_equal(calculate_priority("Friday", "Monday"), "Low")
+
+
+
+
+test_calculate_priority()
+
+
+
+
+def rebuild_schedule(state: State) -> None:
+    """Refreshes the schedule so it matches the current task list.
+
+
+    Args:
+        state (State): The application state to update.
+
+
+    Returns:
+        None
+    """
+    state.schedule = []
+    for task in state.tasks:
+        task.scheduled_day = task.deadline_day
+        task.scheduled_time = "Due day"
+        state.schedule.append(task)
+
+
+
+
+def test_rebuild_schedule():
+    """Tests that all tasks are placed in the schedule by deadline.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state = initial_state()
+    first = Task("Read chapter", "Academic", 30, "Tuesday",
+                 "High", False, "Not Scheduled", "Not Scheduled")
+    second = Task("Call family", "Personal", 15, "Friday",
+                  "Low", False, "Not Scheduled", "Not Scheduled")
+    state.tasks = [first, second]
+    rebuild_schedule(state)
+    assert_equal(len(state.schedule), 2)
+    assert_equal(state.schedule[0].scheduled_day, "Tuesday")
+    assert_equal(state.schedule[1].scheduled_day, "Friday")
+
+
+
+
+test_rebuild_schedule()
+
+
+
+
+def priority_card(task: Task):
+    """Creates a color-coded display for a task's priority.
+
+
+    Args:
+        task (Task): The task to display.
+
+
+    Returns:
+        Div: A styled task priority display.
+    """
+    if task.priority == "High":
+        style_class = "priority-high"
+        emoji = "🔴"
+    elif task.priority == "Medium":
+        style_class = "priority-medium"
+        emoji = "🟡"
+    else:
+        style_class = "priority-low"
+        emoji = "🟢"
+
+
+    return Div(
+        [
+            Header(task.name, 3),
+            Text(emoji + " " + task.priority + " Priority"),
+            Text(task.category + " | " + str(task.duration) + " minutes"),
+            Text("Due: " + task.deadline_day)
+        ],
+        classes=style_class
+    )
+
+
+
+
+# ---------------------------------------------------------
+# MAIN NAVIGATION
+# ---------------------------------------------------------
+
+
+@route
+def index(state: State) -> Page:
+    """Opens the home dashboard.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: The Student Life Planner home page.
+    """
+    return home(state)
+
+
+
+
+@route
+def home(state: State) -> Page:
+    """Displays the dashboard and task progress.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: The home dashboard with navigation buttons.
+    """
+    completed_count = 0
+    for task in state.tasks:
+        if task.completed:
+            completed_count += 1
+
+
+    unfinished_count = len(state.tasks) - completed_count
+
+
+    return Page(state, [
+        Header("🌿 Student Life Planner", 1),
+        Text("A calmer way to organize school, life, and study time."),
+        Div([
+            Header("Your Progress", 2),
+            Header(str(len(state.tasks)), 1),
+            Text("Total Tasks"),
+            Text("✅ Completed: " + str(completed_count)),
+            Text("📌 Still to do: " + str(unfinished_count))
+        ], classes="planner-card"),
+        Header("Where would you like to go?", 2),
+        Button("📝 My Tasks", "my_tasks"),
+        Button("📅 Weekly Schedule", "weekly_schedule"),
+        Button("⏱️ Focus Timer", "focus_timer"),
+        Button("🌱 Life Planner", "life_planner")
+    ])
+
+
+
+
+# ---------------------------------------------------------
+# TASK LIST, ADDING, EDITING, AND DELETING
+# ---------------------------------------------------------
+
+
+@route
+def my_tasks(state: State) -> Page:
+    """Displays tasks with options to complete, edit, or delete them.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: The task list and task management buttons.
+    """
+    page_content = [
+        Header("📝 My Tasks", 1),
+        Text("Keep track of assignments and personal responsibilities."),
+        Button("➕ Add a New Task", "new_task")
+    ]
+
+
+    if len(state.tasks) == 0:
+        page_content.append(
+            Div([Text("You have not added any tasks yet. 🌱")],
+                classes="planner-card")
+        )
+
+
+    for index, task in enumerate(state.tasks):
+        if task.completed:
+            status = "✅ Completed"
+        else:
+            status = "📌 Not completed"
+
+
+        page_content.append(
+            Div([
+                Header(task.name, 2),
+                Text("Category: " + task.category),
+                Text("Duration: " + str(task.duration) + " minutes"),
+                Text("Deadline: " + task.deadline_day),
+                Text("Status: " + status),
+                priority_card(task),
+                Button("✏️ Edit Task", "edit_task_form",
+                       [Argument("task_index", index)]),
+                Button("✅ Mark Complete", "complete_task",
+                       [Argument("task_index", index)]),
+                Button("🗑️ Delete Task", "delete_task",
+                       [Argument("task_index", index)])
+            ], classes="planner-card")
+        )
+
+
+    page_content.append(Button("🏡 Home", "home"))
+    return Page(state, page_content)
+
+
+
+
+@route
+def new_task(state: State) -> Page:
+    """Displays the form for creating a task.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: A form for entering task information.
+    """
+    return Page(state, [
+        Header("➕ Add a New Task", 1),
+        Text("Task Name:"),
+        TextBox("task_name"),
+        Text("Estimated Duration in Minutes:"),
+        TextBox("duration", 30, "number"),
+        Text("Task Category:"),
+        SelectBox("category", ["Academic", "Personal"], "Academic"),
+        Text("Deadline Day:"),
+        SelectBox(
+            "deadline_day",
+            ["Monday", "Tuesday", "Wednesday", "Thursday",
+             "Friday", "Saturday", "Sunday"],
+            state.selected_day
+        ),
+        Text("The suggested priority will be calculated from the deadline."),
+        CheckBox("is_completed", False),
+        Text("Check this box if the task is already completed."),
+        Button("Save Task", "add_task"),
+        Button("Cancel", "my_tasks")
+    ])
+
+
+
+
+@route
+def add_task(state: State, task_name: str, duration: int,
+             category: str, deadline_day: str,
+             is_completed: bool) -> Page:
+    """Validates and adds a task to the application.
+
+
+    Args:
+        state (State): The current application state.
+        task_name (str): The task name entered by the user.
+        duration (int): The estimated task duration.
+        category (str): Academic or Personal.
+        deadline_day (str): The task's deadline weekday.
+        is_completed (bool): Whether the task is already complete.
+
+
+    Returns:
+        Page: The updated task list or an error message.
+    """
+    if task_name.strip() == "" or duration <= 0:
+        return Page(state, [
+            Header("Invalid Task"),
+            Text("Enter a task name and a duration greater than zero."),
+            Button("Return to Tasks", "my_tasks")
+        ])
+
+
+    priority = calculate_priority(deadline_day, state.selected_day)
+
+
+    new_task_item = Task(
+        task_name.strip(), category, duration, deadline_day,
+        priority, is_completed, deadline_day, "Due day"
+    )
+    state.tasks.append(new_task_item)
+    rebuild_schedule(state)
+    return my_tasks(state)
+
+
+
+
+def test_add_task():
+    """Tests adding valid tasks and rejecting invalid task information.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    add_task(state_one, "Biology Exam", 90, "Academic", "Monday", False)
+    assert_equal(len(state_one.tasks), 1)
+    assert_equal(state_one.tasks[0].priority, "High")
+
+
+    state_two = initial_state()
+    add_task(state_two, "   ", 30, "Personal", "Tuesday", False)
+    assert_equal(len(state_two.tasks), 0)
+
+
+    state_three = initial_state()
+    add_task(state_three, "Study", 0, "Academic", "Friday", False)
+    assert_equal(len(state_three.tasks), 0)
+
+
+
+
+test_add_task()
+
+
+
+
+@route
+def edit_task_form(state: State, task_index: int) -> Page:
+    """Displays an editable form for the selected task.
+
+
+    Args:
+        state (State): The current application state.
+        task_index (int): The position of the task to edit.
+
+
+    Returns:
+        Page: A form pre-filled with the selected task's information.
+    """
+    if task_index < 0 or task_index >= len(state.tasks):
+        return Page(state, [
+            Header("Task Not Found"),
+            Button("Return to Tasks", "my_tasks")
+        ])
+
+
+    task = state.tasks[task_index]
+    return Page(state, [
+        Header("✏️ Edit Task", 1),
+        Text("Task Name:"),
+        TextBox("task_name", task.name),
+        Text("Estimated Duration in Minutes:"),
+        TextBox("duration", task.duration, "number"),
+        Text("Task Category:"),
+        SelectBox("category", ["Academic", "Personal"], task.category),
+        Text("Deadline Day:"),
+        SelectBox(
+            "deadline_day",
+            ["Monday", "Tuesday", "Wednesday", "Thursday",
+             "Friday", "Saturday", "Sunday"],
+            task.deadline_day
+        ),
+        Header("Change Priority", 2),
+        Text("Choose the priority that best reflects how important this task is."),
+        SelectBox("priority", ["High", "Medium", "Low"], task.priority),
+        CheckBox("is_completed", task.completed),
+        Text("Check this box if the task is completed."),
+        Button("Save Changes", "save_task_edit",
+               [Argument("task_index", task_index)]),
+        Button("Cancel", "my_tasks")
+    ])
+
+
+
+
+@route
+def save_task_edit(state: State, task_index: int, task_name: str,
+                   duration: int, category: str, deadline_day: str,
+                   priority: str, is_completed: bool) -> Page:
+    """Saves edited task details, including the manually selected priority.
+
+
+    Args:
+        state (State): The current application state.
+        task_index (int): The position of the task being edited.
+        task_name (str): The updated task name.
+        duration (int): The updated duration in minutes.
+        category (str): The updated task category.
+        deadline_day (str): The updated deadline weekday.
+        priority (str): The user's selected priority.
+        is_completed (bool): The updated completion status.
+
+
+    Returns:
+        Page: The updated task list or an error message.
+    """
+    if task_index < 0 or task_index >= len(state.tasks):
+        return my_tasks(state)
+
+
+    if task_name.strip() == "" or duration <= 0:
+        return Page(state, [
+            Header("Invalid Changes"),
+            Text("Enter a task name and a duration greater than zero."),
+            Button("Return to Tasks", "my_tasks")
+        ])
+
+
+    task = state.tasks[task_index]
+    task.name = task_name.strip()
+    task.duration = duration
+    task.category = category
+    task.deadline_day = deadline_day
+    task.priority = priority
+    task.completed = is_completed
+    task.scheduled_day = deadline_day
+    task.scheduled_time = "Due day"
+
+
+    rebuild_schedule(state)
+    return my_tasks(state)
+
+
+
+
+def test_save_task_edit():
+    """Tests editing task details and manually changing priority.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    state_one.tasks.append(
+        Task("Essay", "Academic", 30, "Tuesday", "Low",
+             False, "Tuesday", "Due day")
+    )
+    save_task_edit(state_one, 0, "Final Essay", 60, "Academic",
+                   "Friday", "High", False)
+    assert_equal(state_one.tasks[0].name, "Final Essay")
+    assert_equal(state_one.tasks[0].priority, "High")
+    assert_equal(state_one.tasks[0].deadline_day, "Friday")
+
+
+    state_two = initial_state()
+    state_two.tasks.append(
+        Task("Reading", "Academic", 20, "Wednesday", "Medium",
+             False, "Wednesday", "Due day")
+    )
+    save_task_edit(state_two, 0, "Reading", 20, "Personal",
+                   "Thursday", "Low", True)
+    assert_equal(state_two.tasks[0].category, "Personal")
+    assert_equal(state_two.tasks[0].priority, "Low")
+    assert_equal(state_two.tasks[0].completed, True)
+
+
+    state_three = initial_state()
+    save_task_edit(state_three, 4, "Missing", 20, "Academic",
+                   "Monday", "High", False)
+    assert_equal(state_three.tasks, [])
+
+
+
+
+test_save_task_edit()
+
+
+
+
+@route
+def complete_task(state: State, task_index: int) -> Page:
+    """Marks the selected task as completed.
+
+
+    Args:
+        state (State): The current application state.
+        task_index (int): The task's position in the task list.
+
+
+    Returns:
+        Page: The updated task list.
+    """
+    if 0 <= task_index < len(state.tasks):
+        state.tasks[task_index].completed = True
+    return my_tasks(state)
+
+
+
+
+def test_complete_task():
+    """Tests completing a task and handling invalid positions.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    state_one.tasks.append(
+        Task("History Essay", "Academic", 60, "Wednesday",
+             "Medium", False, "Wednesday", "Due day")
+    )
+    complete_task(state_one, 0)
+    assert_equal(state_one.tasks[0].completed, True)
+
+
+    state_two = initial_state()
+    state_two.tasks.append(
+        Task("Study", "Personal", 30, "Friday",
+             "Low", False, "Friday", "Due day")
+    )
+    complete_task(state_two, 2)
+    assert_equal(state_two.tasks[0].completed, False)
+
+
+    state_three = initial_state()
+    complete_task(state_three, 0)
+    assert_equal(state_three.tasks, [])
+
+
+
+
+test_complete_task()
+
+
+
+
+@route
+def delete_task(state: State, task_index: int) -> Page:
+    """Deletes a task and refreshes the weekly schedule.
+
+
+    Args:
+        state (State): The current application state.
+        task_index (int): The position of the task to delete.
+
+
+    Returns:
+        Page: The updated task list.
+    """
+    if 0 <= task_index < len(state.tasks):
+        del state.tasks[task_index]
+        rebuild_schedule(state)
+    return my_tasks(state)
+
+
+
+
+def test_delete_task():
+    """Tests deleting tasks and handling invalid positions.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    state_one.tasks.append(
+        Task("Laundry", "Personal", 30, "Friday", "Low",
+             False, "Friday", "Due day")
+    )
+    rebuild_schedule(state_one)
+    delete_task(state_one, 0)
+    assert_equal(len(state_one.tasks), 0)
+    assert_equal(len(state_one.schedule), 0)
+
+
+    state_two = initial_state()
+    state_two.tasks.append(
+        Task("Study", "Academic", 45, "Tuesday", "High",
+             False, "Tuesday", "Due day")
+    )
+    rebuild_schedule(state_two)
+    delete_task(state_two, 5)
+    assert_equal(len(state_two.tasks), 1)
+    assert_equal(len(state_two.schedule), 1)
+
+
+    state_three = initial_state()
+    delete_task(state_three, 0)
+    assert_equal(state_three.tasks, [])
+
+
+
+
+test_delete_task()
+
+
+
+
+# ---------------------------------------------------------
+# WEEKLY SCHEDULE
+# ---------------------------------------------------------
+
+
+@route
+def weekly_schedule(state: State) -> Page:
+    """Displays all tasks grouped under their scheduled weekday.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: The selected day's schedule.
+    """
+    page_content = [
+        Header("📅 Weekly Schedule", 1),
+        Header("Selected Day: " + state.selected_day, 2),
+        Text("Tasks are placed on the day they are due."),
+        Button("Change Selected Day", "select_day_form")
+    ]
+
+
+    found_task = False
+    for task in state.schedule:
+        if task.scheduled_day == state.selected_day:
+            found_task = True
+            if task.completed:
+                status = "✅ Completed"
+            else:
+                status = "📌 Needs to be done"
+
+
+            page_content.append(
+                Div([
+                    Header(task.name, 3),
+                    Text(task.category + " | " +
+                         str(task.duration) + " minutes"),
+                    Text("Priority: " + task.priority),
+                    Text(status)
+                ], classes="planner-card")
+            )
+
+
+    if not found_task:
+        page_content.append(
+            Div([Text("A clear day! Nothing is scheduled here. 🌿")],
+                classes="planner-card")
+        )
+
+
+    page_content.extend([
+        Button("View All Tasks", "my_tasks"),
+        Button("🏡 Home", "home")
+    ])
+    return Page(state, page_content)
+
+
+
+
+@route
+def select_day_form(state: State) -> Page:
+    """Displays the form for selecting a weekday.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: A weekday selection form.
+    """
+    return Page(state, [
+        Header("Choose a Day", 1),
+        SelectBox(
+            "new_day",
+            ["Monday", "Tuesday", "Wednesday", "Thursday",
+             "Friday", "Saturday", "Sunday"],
+            state.selected_day
+        ),
+        Button("Save Selected Day", "select_day"),
+        Button("Cancel", "weekly_schedule")
+    ])
+
+
+
+
+@route
+def select_day(state: State, new_day: str) -> Page:
+    """Updates the selected weekday.
+
+
+    Args:
+        state (State): The current application state.
+        new_day (str): The weekday selected by the student.
+
+
+    Returns:
+        Page: The schedule for the newly selected weekday.
+    """
+    state.selected_day = new_day
+    return weekly_schedule(state)
+
+
+
+
+def test_select_day():
+    """Tests changing the selected weekday.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    select_day(state_one, "Friday")
+    assert_equal(state_one.selected_day, "Friday")
+
+
+    state_two = initial_state()
+    select_day(state_two, "Wednesday")
+    assert_equal(state_two.selected_day, "Wednesday")
+
+
+    state_three = initial_state()
+    select_day(state_three, "Sunday")
+    assert_equal(state_three.selected_day, "Sunday")
+
+
+
+
+test_select_day()
+
+
+
+
+# ---------------------------------------------------------
+# FOCUS TIMER
+# ---------------------------------------------------------
+
+
+@route
+def focus_timer(state: State) -> Page:
+    """Displays a large study or break countdown timer.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: The timer page with the current countdown.
+    """
+    if state.timer_mode == "study":
+        current_duration = state.study_duration
+        mode_title = "📚 Study Time"
+        timer_class = "study-timer"
+        mode_message = "Stay focused. You are making progress!"
+    else:
+        current_duration = state.break_duration
+        mode_title = "🌿 Break Time"
+        timer_class = "break-timer"
+        mode_message = "Relax, recharge, and take a breath."
+
+
+    return Page(state, [
+        Header("⏱️ Focus Timer", 1),
+        Div([
+            Header(mode_title, 2),
+            Text("Session length: " + str(current_duration) + " minutes"),
+            Text(mode_message),
+            Timer(
+                current_duration * 60 * 1000,
+                "timer_finished",
+                controls=True,
+                style_font_size="58px",
+                style_padding="20px",
+                style_border_radius="20px"
+            )
+        ], classes=timer_class),
+        Text("Study Duration: " + str(state.study_duration) + " minutes"),
+        Text("Break Duration: " + str(state.break_duration) + " minutes"),
+        Button("Switch Study / Break", "change_timer_mode"),
+        Button("Change Timer Settings", "timer_settings"),
+        Button("🏡 Home", "home")
+    ])
+
+
+
+
+@route
+def timer_finished(state: State) -> Page:
+    """Switches to the other timer mode when a countdown finishes.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: The timer page with the next mode.
+    """
+    if state.timer_mode == "study":
+        state.timer_mode = "break"
+    else:
+        state.timer_mode = "study"
+    return focus_timer(state)
+
+
+
+
+def test_timer_finished():
+    """Tests automatic switching between study and break modes.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    timer_finished(state_one)
+    assert_equal(state_one.timer_mode, "break")
+
+
+    state_two = initial_state()
+    state_two.timer_mode = "break"
+    timer_finished(state_two)
+    assert_equal(state_two.timer_mode, "study")
+
+
+    state_three = initial_state()
+    state_three.timer_mode = "study"
+    timer_finished(state_three)
+    assert_equal(state_three.timer_mode, "break")
+
+
+
+
+test_timer_finished()
+
+
+
+
+@route
+def timer_settings(state: State) -> Page:
+    """Displays inputs for changing timer durations.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: A form for setting study and break lengths.
+    """
+    return Page(state, [
+        Header("⚙️ Timer Settings", 1),
+        Text("Study Duration in Minutes:"),
+        TextBox("new_study_duration", state.study_duration, "number"),
+        Text("Break Duration in Minutes:"),
+        TextBox("new_break_duration", state.break_duration, "number"),
+        Button("Save Timer Settings", "save_timer_settings"),
+        Button("Cancel", "focus_timer")
+    ])
+
+
+
+
+@route
+def save_timer_settings(state: State, new_study_duration: int,
+                        new_break_duration: int) -> Page:
+    """Updates timer lengths after checking that both are positive.
+
+
+    Args:
+        state (State): The current application state.
+        new_study_duration (int): The new study length in minutes.
+        new_break_duration (int): The new break length in minutes.
+
+
+    Returns:
+        Page: The timer page with the saved settings.
+    """
+    if new_study_duration > 0 and new_break_duration > 0:
+        state.study_duration = new_study_duration
+        state.break_duration = new_break_duration
+    return focus_timer(state)
+
+
+
+
+def test_save_timer_settings():
+    """Tests valid and invalid timer settings.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    save_timer_settings(state_one, 30, 10)
+    assert_equal(state_one.study_duration, 30)
+    assert_equal(state_one.break_duration, 10)
+
+
+    state_two = initial_state()
+    save_timer_settings(state_two, 0, 10)
+    assert_equal(state_two.study_duration, 25)
+    assert_equal(state_two.break_duration, 5)
+
+
+    state_three = initial_state()
+    save_timer_settings(state_three, 45, -5)
+    assert_equal(state_three.study_duration, 25)
+    assert_equal(state_three.break_duration, 5)
+
+
+
+
+test_save_timer_settings()
+
+
+
+
+@route
+def change_timer_mode(state: State) -> Page:
+    """Switches the timer between study and break modes.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: The timer page in the newly selected mode.
+    """
+    if state.timer_mode == "study":
+        state.timer_mode = "break"
+    else:
+        state.timer_mode = "study"
+    return focus_timer(state)
+
+
+
+
+def test_change_timer_mode():
+    """Tests switching timer modes in both directions.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    change_timer_mode(state_one)
+    assert_equal(state_one.timer_mode, "break")
+
+
+    state_two = initial_state()
+    state_two.timer_mode = "break"
+    change_timer_mode(state_two)
+    assert_equal(state_two.timer_mode, "study")
+
+
+    state_three = initial_state()
+    state_three.timer_mode = "other"
+    change_timer_mode(state_three)
+    assert_equal(state_three.timer_mode, "study")
+
+
+
+
+test_change_timer_mode()
+
+
+
+
+# ---------------------------------------------------------
+# LIFE PLANNER
+# ---------------------------------------------------------
+
+
+@route
+def life_planner(state: State) -> Page:
+    """Displays unfinished tasks grouped by their deadline weekday.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: A color-coded weekly list of unfinished tasks.
+    """
+    weekdays = [
+        "Monday", "Tuesday", "Wednesday", "Thursday",
+        "Friday", "Saturday", "Sunday"
+    ]
+    day_classes = [
+        "day-monday", "day-tuesday", "day-wednesday",
+        "day-thursday", "day-friday", "day-saturday",
+        "day-sunday"
+    ]
+
+
+    page_content = [
+        Header("🌱 Life Planner", 1),
+        Text("Your unfinished responsibilities, organized by day.")
+    ]
+
+
+    for day_index, day in enumerate(weekdays):
+        day_content = [Header(day, 2)]
+        found_task = False
+
+
+        for task in state.tasks:
+            if task.deadline_day == day and not task.completed:
+                found_task = True
+                day_content.append(
+                    Div([
+                        Header(task.name, 3),
+                        Text(task.category + " | " +
+                             str(task.duration) + " minutes"),
+                        Text("Priority: " + task.priority)
+                    ], classes="planner-card")
+                )
+
+
+        if not found_task:
+            day_content.append(Text("Nothing due this day. 🌼"))
+
+
+        page_content.append(
+            Div(day_content, classes="day-card " + day_classes[day_index])
+        )
+
+
+    page_content.extend([
+        Button("📝 My Tasks", "my_tasks"),
+        Button("🏡 Home", "home")
+    ])
+    return Page(state, page_content)
+
+
+
+
+# ---------------------------------------------------------
+# START APPLICATION
+# ---------------------------------------------------------
+
+
+start_server(initial_state())
+
+
+I need you to change or add to the code so that the user can edit the priority level of their tasks themselves. 
+Replace your new_task, add_task, and test_add_task functions with these:
+Python
+@route
+def new_task(state: State) -> Page:
+    """Displays the form for creating a task.
+
+
+    Args:
+        state (State): The current application state.
+
+
+    Returns:
+        Page: A form for entering task information.
+    """
+    return Page(state, [
+        Header("➕ Add a New Task", 1),
+        Text("Task Name:"),
+        TextBox("task_name"),
+        Text("Estimated Duration in Minutes:"),
+        TextBox("duration", 30, "number"),
+        Text("Task Category:"),
+        SelectBox("category", ["Academic", "Personal"], "Academic"),
+        Text("Deadline Day:"),
+        SelectBox(
+            "deadline_day",
+            ["Monday", "Tuesday", "Wednesday", "Thursday",
+             "Friday", "Saturday", "Sunday"],
+            state.selected_day
+        ),
+        Text("Priority Level:"),
+        SelectBox(
+            "priority_choice",
+            ["Auto (Based on Deadline)", "High", "Medium", "Low"],
+            "Auto (Based on Deadline)"
+        ),
+        CheckBox("is_completed", False),
+        Text("Check this box if the task is already completed."),
+        Button("Save Task", "add_task"),
+        Button("Cancel", "my_tasks")
+    ])
+
+
+
+
+@route
+def add_task(state: State, task_name: str, duration: int,
+             category: str, deadline_day: str,
+             priority_choice: str, is_completed: bool) -> Page:
+    """Validates and adds a task to the application.
+
+
+    Args:
+        state (State): The current application state.
+        task_name (str): The task name entered by the user.
+        duration (int): The estimated task duration.
+        category (str): Academic or Personal.
+        deadline_day (str): The task's deadline weekday.
+        priority_choice (str): Manual priority or Auto.
+        is_completed (bool): Whether the task is already complete.
+
+
+    Returns:
+        Page: The updated task list or an error message.
+    """
+    if task_name.strip() == "" or duration <= 0:
+        return Page(state, [
+            Header("Invalid Task"),
+            Text("Enter a task name and a duration greater than zero."),
+            Button("Return to Tasks", "my_tasks")
+        ])
+
+
+    if priority_choice == "Auto (Based on Deadline)":
+        priority = calculate_priority(deadline_day, state.selected_day)
+    else:
+        priority = priority_choice
+
+
+    new_task_item = Task(
+        task_name.strip(), category, duration, deadline_day,
+        priority, is_completed, deadline_day, "Due day"
+    )
+    state.tasks.append(new_task_item)
+    rebuild_schedule(state)
+    return my_tasks(state)
+
+
+
+
+def test_add_task():
+    """Tests adding valid tasks with auto and manual priorities.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    add_task(state_one, "Biology Exam", 90, "Academic", "Monday",
+             "Auto (Based on Deadline)", False)
+    assert_equal(len(state_one.tasks), 1)
+    assert_equal(state_one.tasks[0].priority, "High")
+
+
+    state_two = initial_state()
+    add_task(state_two, "Club Meeting", 45, "Personal", "Monday",
+             "Low", False)
+    assert_equal(state_two.tasks[0].priority, "Low")
+
+
+    state_three = initial_state()
+    add_task(state_three, "   ", 30, "Personal", "Tuesday", "Medium", False)
+    assert_equal(len(state_three.tasks), 0)
+
+
+
+
+test_add_task()
+2. Add One-Click Priority Buttons on Each Task Card (my_tasks)
+To let users change priority immediately without opening the edit page, add a @route that updates a single task's priority and pass Argument values to quick buttons on each task card.
+Add this route and unit test right after delete_task (or save_task_edit):
+Python
+@route
+def set_priority(state: State, task_index: int, new_priority: str) -> Page:
+    """Updates the priority level of a single task.
+
+
+    Args:
+        state (State): The current application state.
+        task_index (int): The position of the task in the list.
+        new_priority (str): High, Medium, or Low.
+
+
+    Returns:
+        Page: The updated task list.
+    """
+    valid_priorities = ["High", "Medium", "Low"]
+    if 0 <= task_index < len(state.tasks) and new_priority in valid_priorities:
+        state.tasks[task_index].priority = new_priority
+    return my_tasks(state)
+
+
+
+
+def test_set_priority():
+    """Tests directly updating a task's priority level.
+
+
+    Args:
+        None
+
+
+    Returns:
+        None
+    """
+    state_one = initial_state()
+    state_one.tasks.append(
+        Task("Lab Report", "Academic", 60, "Thursday",
+             "Low", False, "Thursday", "Due day")
+    )
+    set_priority(state_one, 0, "High")
+    assert_equal(state_one.tasks[0].priority, "High")
+
+
+    # Invalid priority string should not overwrite existing priority
+    set_priority(state_one, 0, "Urgent")
+    assert_equal(state_one.tasks[0].priority, "High")
+
+
+    # Out-of-bounds index should do nothing
+    set_priority(state_one, 5, "Low")
+    assert_equal(state_one.tasks[0].priority, "High")
+
+
+
+
+test_set_priority()
+Then update the card loop inside my_tasks to include quick-switch buttons for the two priorities the task isn't currently set to:
+Python
+    for index, task in enumerate(state.tasks):
+        if task.completed:
+            status = "✅ Completed"
+        else:
+            status = "📌 Not completed"
+
+
+        priority_buttons = []
+        for level, icon in [("High", "🔴"), ("Medium", "🟡"), ("Low", "🟢")]:
+            if task.priority != level:
+                priority_buttons.append(
+                    Button(
+                        icon + " Set " + level,
+                        "set_priority",
+                        [
+                            Argument("task_index", index),
+                            Argument("new_priority", level)
+                        ]
+                    )
+                )
+
+
+        page_content.append(
+            Div([
+                Header(task.name, 2),
+                Text("Category: " + task.category),
+                Text("Duration: " + str(task.duration) + " minutes"),
+                Text("Deadline: " + task.deadline_day),
+                Text("Status: " + status),
+                priority_card(task),
+                Text("Quick Change Priority:"),
+                *priority_buttons,
+                Button("✏️ Edit Task", "edit_task_form",
+                       [Argument("task_index", index)]),
+                Button("✅ Mark Complete", "complete_task",
+                       [Argument("task_index", index)]),
+                Button("🗑️ Delete Task", "delete_task",
+                       [Argument("task_index", index)])
+            ], classes="planner-card")
+        )
+Summary of What Changed
+new_task & add_task: Users can either keep the automatic deadline-based priority or manually select High, Medium, or Low during creation.
+my_tasks & set_priority: Each task card displays quick-action buttons (🔴 Set High, 🟡 Set Medium, 🟢 Set Low) for instant priority updates, while keeping your existing edit_task_form dropdown intact.
+Tests: Updated test_add_task() for the new priority_choice parameter and added test_set_priority() with three assert_equal checks matching your existing testing style.
+
+
